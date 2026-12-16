@@ -16,7 +16,7 @@ Dạng dòng `khoá: giá trị` (có thể viết ngắn gọn):
 | `tone` | ❌ | Giọng điệu; mặc định: gần gũi, tích cực, tự nhiên (đúng vai via cá nhân) |
 | `image` | ❌ | `auto` (mặc định) → **AI tự tạo ảnh bằng ArgoLink**; hoặc đường dẫn file ảnh local / URL ảnh có sẵn |
 | `ratio` | ❌ | Tỷ lệ ảnh AI: `1:1` (mặc định), `4:3`, `3:4`, `16:9`, `9:16`, `3:2`, `2:3`… (hợp lệ với Seedream 5.5) |
-| `lang` | ❌ | Ngôn ngữ caption; mặc định tiếng Việt (hoặc theo `text`/`topic`) |
+| `language` | ❌ | Ngôn ngữ caption; **mặc định `vietnamese` (tiếng Việt)**. Nhận các giá trị như `vietnamese`, `english`, `french`, `japanese`… (hoặc tên ngôn ngữ tương ứng; `lang` cũng được hiểu tương tự). Không phụ thuộc giao diện Facebook; chỉ áp cho caption/hashtag |
 | `dry-run` | ❌ | Chỉ in chủ đề/caption + prompt ảnh dự kiến, **không gọi ArgoLink, không mở/đăng** |
 
 Ví dụ tối giản nhất (AI tự chọn chủ đề, tự viết caption + tự tạo ảnh):
@@ -40,11 +40,11 @@ Thiếu `profile` → hỏi lại ngắn gọn (có thể mở form `question`).
 
 - Nếu `text:` có sẵn: dùng làm caption (chỉ sửa chính tả/xuống dòng nhẹ nếu cần; giữ nguyên ý & từ ngữ chính).
 - **Nếu thiếu `topic`:** AI tự chọn một chủ đề đời thường, dễ đồng cảm, hợp vai via cá nhân (vd: buổi sáng uống cà phê, chiều mưa Sài Gòn, cuối tuần dọn nhà, món ăn quen, góc làm việc, một chuyến đi ngắn…). Không hỏi lại, không chọn chủ đề nhạy cảm/chính trị/y tế/bán hàng gắt.
-- Nếu không có `text:`: AI viết caption từ `topic` và `tone` (và ảnh nếu người dùng đưa ảnh thật) theo phong cách **người thật đăng Facebook**:
+- Nếu không có `text:`: AI viết caption bằng **ngôn ngữ `language` (mặc định `vietnamese`)** từ `topic` và `tone` (và ảnh nếu người dùng đưa ảnh thật) theo phong cách **người thật đăng Facebook**:
   - **Ngắn gọn: 1–3 câu / 2–4 dòng**, đủ ý, không cần dài, không văn vẻ sáo rỗng, không lên gân, không bán hàng.
   - Giọng đời thường, tự nhiên, có cảm xúc nhẹ (vui, bình yên, hài hước nhẹ…), ngôi thứ nhất như đang kể chuyện với bạn bè.
   - Có thể 0–2 hashtag nhẹ và 0–2 emoji; không viết hoa toàn bộ, không spam link, không CTA gượng gạo.
-  - Không phóng đại, không tuyên bố sai sự thật, không trùng lặp máy móc; ngôn ngữ theo `lang`/`text`/`topic` (mặc định tiếng Việt).
+  - Không phóng đại, không tuyên bố sai sự thật, không trùng lặp máy móc; **ngôn ngữ caption theo `language` (mặc định `vietnamese` — tiếng Việt)**; nếu người dùng đã đưa `text` cụ thể thì giữ ngôn ngữ của `text` đó. Prompt ảnh gửi ArgoLink vẫn viết bằng tiếng Anh bất kể `language`.
 - Nhiều profile: mỗi profile một caption khác nhau (khác cách mở đầu/cách diễn đạt/hashtag), cùng chủ đề (hoặc chủ đề hơi khác nếu tự chọn).
 - Nếu người dùng đưa ảnh thật (`image: path/URL`): **AI xem ảnh trước** (đọc file ảnh/tải URL về rồi xem) để viết caption nhắc đúng chi tiết trong ảnh; ảnh và chữ phải khớp nhau.
 
