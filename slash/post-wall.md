@@ -2,7 +2,7 @@
 
 > File quy trình của skill `mate-auto` — agent phải nạp [../SKILL.md](../SKILL.md) trước (checklist MCP/MateLogin, quy tắc bảo mật, proxy trước khi mở, cách chờ trong Code Mode).
 
-Tự động: nhận yêu cầu → **AI tự viết caption** + **AI tự tạo ảnh bằng API ArgoLink (Seedream 5.5)** khớp với caption → mở profile → kiểm tra proxy → đăng bài (chữ + ảnh) lên tường của chính profile đó → xác nhận bài đã đăng → báo cáo → tự tắt profile (trừ checkpoint/lỗi thì giữ mở).
+Tự động: nhận yêu cầu → **AI tự chọn chủ đề (nếu thiếu) + tự viết caption ngắn như người thật** + **AI tự tạo ảnh bằng API ArgoLink (Seedream 5.5)** khớp với caption → mở profile → kiểm tra proxy → **kiểm tra avatar/ảnh bìa, nếu thiếu thì tự thay** (avatar: `thispersondoesnotexist.com/random-person.jpeg`, bìa: `picsum.photos/851/315`) → đăng bài (chữ + ảnh) lên tường của chính profile đó → xác nhận bài đã đăng → báo cáo → tự tắt profile (trừ checkpoint/lỗi thì giữ mở).
 
 ## 1. Input
 
@@ -10,16 +10,23 @@ Dạng dòng `khoá: giá trị` (có thể viết ngắn gọn):
 
 | Khoá | Bắt buộc | Ý nghĩa |
 |---|---|---|
-| `profile` | ✅ | Tên profile / id profile / Facebook id trong notes. Nhiều profile cách nhau bằng dấu phẩy `,` → mỗi profile một bài riêng (caption + ảnh khác nhau đôi chút để không trùng nội dung) |
-| `topic` | ✅ (nếu không có `text`) | Chủ đề / ý chính của bài viết |
-| `text` | ❌ | Caption người dùng đã viết sẵn; bỏ trống → **AI tự viết** từ `topic` (+ ảnh nếu có) |
+| `profile` | ✅ | Tên profile / id profile / Facebook id trong notes. Nhiều profile cách nhau bằng dấu phẩy `,` → mỗi profile một bài riêng (caption + ảnh khác nhau đôi chút để không trùng nội dung). Nếu input chỉ là tên/id profile (không có dấu `:`) → hiểu đó là `profile` |
+| `topic` | ❌ | Chủ đề / ý chính; **bỏ trống → AI tự chọn chủ đề đời thường hợp lý** (không cần hỏi lại) |
+| `text` | ❌ | Caption người dùng đã viết sẵn; bỏ trống → **AI tự viết caption ngắn** từ `topic` (+ ảnh nếu có) |
 | `tone` | ❌ | Giọng điệu; mặc định: gần gũi, tích cực, tự nhiên (đúng vai via cá nhân) |
 | `image` | ❌ | `auto` (mặc định) → **AI tự tạo ảnh bằng ArgoLink**; hoặc đường dẫn file ảnh local / URL ảnh có sẵn |
 | `ratio` | ❌ | Tỷ lệ ảnh AI: `1:1` (mặc định), `4:3`, `3:4`, `16:9`, `9:16`, `3:2`, `2:3`… (hợp lệ với Seedream 5.5) |
 | `lang` | ❌ | Ngôn ngữ caption; mặc định tiếng Việt (hoặc theo `text`/`topic`) |
-| `dry-run` | ❌ | Chỉ in caption + prompt ảnh dự kiến, **không gọi ArgoLink, không mở/đăng** |
+| `dry-run` | ❌ | Chỉ in chủ đề/caption + prompt ảnh dự kiến, **không gọi ArgoLink, không mở/đăng** |
 
-Ví dụ tối giản (AI tự làm hết chữ + ảnh):
+Ví dụ tối giản nhất (AI tự chọn chủ đề, tự viết caption + tự tạo ảnh):
+
+```text
+/post-wall:
+profile: profileA
+```
+
+Hoặc chỉ định chủ đề nếu muốn:
 
 ```text
 /post-wall:
@@ -27,18 +34,18 @@ profile: profileA
 topic: Buổi sáng uống cà phê ở quán quen, thấy yên bình
 ```
 
-Thiếu `profile`, hoặc thiếu cả `topic` lẫn `text` → hỏi lại ngắn gọn (có thể mở form `question`), không tự bịa.
+Thiếu `profile` → hỏi lại ngắn gọn (có thể mở form `question`). Không bắt buộc có `topic` hay `text`: AI tự chọn chủ đề hợp lý và tự viết caption ngắn như người thật.
 
 ## 2. Tạo nội dung (caption) — AI tự viết
 
 - Nếu `text:` có sẵn: dùng làm caption (chỉ sửa chính tả/xuống dòng nhẹ nếu cần; giữ nguyên ý & từ ngữ chính).
-- Nếu không có `text:`: AI viết caption từ `topic` và `tone` (và ảnh nếu người dùng đưa ảnh thật) theo công thức:
-  - Câu mở đầu ngắn tạo cảm xúc/tò mò (1 dòng).
-  - 2–4 đoạn ngắn (mỗi đoạn 1–2 câu), xuống dòng thoáng, giọng cá nhân gần gũi, không bán hàng gắt, không phóng đại/không tuyên bố sai sự thật.
-  - 1 CTA nhẹ (“Bạn thấy sao?”, “Ghé thử nhé…”) nếu hợp chủ đề.
-  - 2–4 hashtag liên quan ở cuối; emoji vừa phải (≤ 3); không viết hoa toàn bộ, không spam link.
-  - Ngôn ngữ theo `lang`/`text`/`topic` (mặc định tiếng Việt); độ dài ~3–6 dòng, dễ đọc.
-- Nhiều profile: mỗi profile một caption khác nhau (khác hook/cách diễn đạt/hashtag), cùng chủ đề.
+- **Nếu thiếu `topic`:** AI tự chọn một chủ đề đời thường, dễ đồng cảm, hợp vai via cá nhân (vd: buổi sáng uống cà phê, chiều mưa Sài Gòn, cuối tuần dọn nhà, món ăn quen, góc làm việc, một chuyến đi ngắn…). Không hỏi lại, không chọn chủ đề nhạy cảm/chính trị/y tế/bán hàng gắt.
+- Nếu không có `text:`: AI viết caption từ `topic` và `tone` (và ảnh nếu người dùng đưa ảnh thật) theo phong cách **người thật đăng Facebook**:
+  - **Ngắn gọn: 1–3 câu / 2–4 dòng**, đủ ý, không cần dài, không văn vẻ sáo rỗng, không lên gân, không bán hàng.
+  - Giọng đời thường, tự nhiên, có cảm xúc nhẹ (vui, bình yên, hài hước nhẹ…), ngôi thứ nhất như đang kể chuyện với bạn bè.
+  - Có thể 0–2 hashtag nhẹ và 0–2 emoji; không viết hoa toàn bộ, không spam link, không CTA gượng gạo.
+  - Không phóng đại, không tuyên bố sai sự thật, không trùng lặp máy móc; ngôn ngữ theo `lang`/`text`/`topic` (mặc định tiếng Việt).
+- Nhiều profile: mỗi profile một caption khác nhau (khác cách mở đầu/cách diễn đạt/hashtag), cùng chủ đề (hoặc chủ đề hơi khác nếu tự chọn).
 - Nếu người dùng đưa ảnh thật (`image: path/URL`): **AI xem ảnh trước** (đọc file ảnh/tải URL về rồi xem) để viết caption nhắc đúng chi tiết trong ảnh; ảnh và chữ phải khớp nhau.
 
 ## 3. Tạo ảnh — API ArgoLink (Seedream 5.5)
@@ -63,27 +70,39 @@ Thiếu `profile`, hoặc thiếu cả `topic` lẫn `text` → hỏi lại ng�
 7. **Kiểm tra ảnh:** xem lại ảnh (vision/read) đảm bảo không có chữ méo, không phản cảm, khớp chủ đề/caption; nếu lạc đề rõ rệt → sửa prompt và tạo lại **1 lần**; vẫn không đạt → báo người dùng.
 8. Nếu input có `dry-run`: chỉ in caption + prompt ảnh dự kiến rồi dừng — không gọi ArgoLink, không mở/đăng.
 
-## 4. Đăng lên tường của chính profile
+## 4. Kiểm tra avatar/ảnh bìa + đăng lên tường của chính profile
 
 Với từng profile (nếu nhiều profile: xử lý lần lượt từng profile):
 
 1. **Kiểm tra proxy trước khi mở** theo mục “Mở profile — kiểm tra proxy trước (tự đổi IP gốc nếu die)” trong [../SKILL.md](../SKILL.md): `check_proxies` tối đa 3 lần; cả 3 lần die → CloudSale `check-replace-ip` (nếu có `keyproxy` & tìm thấy đơn) → chờ → check lại tối đa 2 lần; vẫn die/thiếu key/không tìm thấy đơn → báo lỗi, **không mở/không đăng**.
 2. Nếu profile chưa chạy → `launch_profile({id})` (đang chạy thì dùng luôn). Dùng tab facebook.com có sẵn hoặc mở tab mới; chờ feed. Gặp `/login`/`/checkpoint` → thông báo, giữ profile mở, dừng. Tab treo logo/trắng/lag → đóng tab cũ + mở tab Facebook mới tối đa 3 lần; vẫn lỗi → báo lỗi, giữ profile mở.
-3. Vào trang chủ Facebook (`https://www.facebook.com/`). Mở hộp soạn bài: tìm ô/placeholder **“Bạn đang nghĩ gì?”** / **“What's on your mind?”** / **“Quoi de neuf ?”** / **“Créer une publication”** (qua `find`/`snapshot`) rồi `act` click để mở dialog soạn bài (nếu cần bấm nút “Tạo bài viết”/“Create post”/“Créer une publication”). Chờ ~1–2 giây.
-4. Trong dialog: `snapshot` tìm ô nhập nội dung (`textbox`/`[contenteditable]`) → gõ caption (`act` type/`type_text`, giữ xuống dòng). Kiểm tra `snapshot`/`diff` thấy chữ đã vào đúng.
-5. **Đính ảnh:** gọi `upload_file({id, selector:"input[type='file']", file_name:"post.png", content_base64:"<PNG base64>"})` (ảnh đã tạo, ≤ 10 MB). Nếu chưa thấy input file ẩn → bấm nút “Ảnh/Photo/Photo/vidéo” trong dialog để lộ input rồi thử lại. Chờ 2–8 giây cho upload xong; `snapshot`/`screenshot` xác nhận ảnh preview hiện trong dialog.
-6. **Kiểm tra trước khi đăng:** xác nhận đúng profile đang thao tác, caption đúng, ảnh hiện; nếu lỗi upload/chữ thừa → sửa hoặc dừng báo lỗi (không bấm Đăng khi còn nghi ngờ).
-7. Bấm nút **“Đăng” / “Post” / “Publier”** trong dialog (tìm ref qua `snapshot`/`find`, `act` click đúng 1 lần). Chờ dialog đóng (poll `snapshot`/`get_page_text`, tối đa ~15–20 giây).
-8. **Xác nhận bài đã đăng:** vào trang cá nhân của profile (`visit_url({id, url:"https://www.facebook.com/me"})` hoặc URL profile), chờ tải, tìm đoạn đầu caption vừa đăng trong bài mới nhất (hoặc `grep` text) → xác nhận thành công. Nếu không thấy sau khi chờ/tải lại 1 lần → báo “chưa xác nhận được bài đăng”, giữ profile mở để người dùng kiểm tra.
-9. Chỉ đăng đúng 1 bài cho mỗi profile; không like/comment/share bài khác.
-10. **Kết thúc:** thành công → `stop_profile({id})` (xác nhận `stopped`). Gặp checkpoint/xác minh hoặc lỗi không xác nhận được → **không stop**, giữ profile mở + báo người dùng.
+3. **Vào trang cá nhân & kiểm tra avatar / ảnh bìa:** `visit_url({id, url:"https://www.facebook.com/me"})`, chờ tải ~2–4 giây. Kiểm tra bằng `snapshot`/`find`/`screenshot`:
+   - **Thiếu avatar** khi trang hiện nút/lời nhắc **“Add profile picture”** / **“Thêm ảnh đại diện”** / **“Ajouter une photo de profil”** / **“Créer une photo de profil”** (hoặc ảnh đại diện là hình mặc định trống).
+   - **Thiếu ảnh bìa** khi trang hiện **“Add cover photo”** / **“Thêm ảnh bìa”** / **“Ajouter une photo de couverture”** (hoặc vùng bìa trống/mặc định).
+   - **Đã có đủ cả avatar lẫn ảnh bìa** → không đổi gì; ghi nhận “đã có avatar + ảnh bìa”.
+   - **Chỉ thay khi đang thiếu** (không thay đè nếu đã có); tuyệt đối không like/comment/share trong lúc kiểm tra/đổi ảnh.
+   - **Nếu thiếu avatar:**
+     1. Tải ảnh người thật AI: `curl -L -A "Mozilla/5.0" -o "<media>/avatar-<ts>.jpg" "https://thispersondoesnotexist.com/random-person.jpeg?t=<ts>"` (trang chủ `https://thispersondoesnotexist.com/` hiện trả HTML; file JPEG thật nằm ở `/random-person.jpeg`, ~0.6 MB; kiểm tra magic `FF D8`; lỗi/không phải JPEG → thử lại tối đa 2 lần).
+     2. Trên trang cá nhân: bấm nút/lời nhắc **Add profile picture / Thêm ảnh đại diện / Ajouter une photo de profil** → hộp thoại; `upload_file({id, selector:"input[type='file']", file_name:"avatar.jpg", content_base64:"<base64>"})`; chờ preview 2–5 giây; bấm **Save / Lưu / Enregistrer / Terminé** (nếu có bước crop/kéo ảnh thì giữ mặc định rồi lưu); chờ 3–6 giây, xác nhận không còn nút “Add profile picture”.
+   - **Nếu thiếu ảnh bìa:**
+     1. Tải ảnh bìa: `curl -L -A "Mozilla/5.0" -o "<media>/cover-<ts>.jpg" "https://picsum.photos/851/315"` (JPEG 851×315; kiểm tra magic `FF D8`; thử lại tối đa 2 lần).
+     2. Trên trang cá nhân: bấm **Add cover photo / Thêm ảnh bìa / Ajouter une photo de couverture** → nếu có bước chọn “Upload photo / Tải ảnh lên / Importer une photo” thì bấm → `upload_file` ảnh cover (selector `input[type=file]`) → chờ preview → bấm **Save / Lưu / Enregistrer** (chấp nhận crop mặc định); chờ 3–6 giây, xác nhận không còn nút “Add cover photo”.
+   - Lưu các file avatar/bìa vào thư mục media (`~/.config/opencode/mate-auto-media/` hoặc thư mục media của skill). **Lỗi upload/không đổi được:** ghi rõ lỗi vào báo cáo; nếu gặp checkpoint/xác minh → dừng, giữ profile mở, báo (không cố lách). Lỗi avatar/bìa **không chặn** việc đăng bài (tiếp tục nếu profile bình thường) nhưng phải ghi chú trong báo cáo.
+4. **Mở hộp soạn bài trên trang chủ:** `visit_url({id, url:"https://www.facebook.com/"})`; tìm ô/placeholder **“Bạn đang nghĩ gì?”** / **“What's on your mind?”** / **“Quoi de neuf ?”** / **“Créer une publication”** (qua `find`/`snapshot`) rồi `act` click để mở dialog soạn bài (nếu cần bấm nút “Tạo bài viết”/“Create post”/“Créer une publication”). Chờ ~1–2 giây.
+5. Trong dialog: `snapshot` tìm ô nhập nội dung (`textbox`/`[contenteditable]`) → gõ caption (`act` type/`type_text`, giữ xuống dòng). Kiểm tra `snapshot`/`diff` thấy chữ đã vào đúng.
+6. **Đính ảnh:** gọi `upload_file({id, selector:"input[type='file']", file_name:"post.png", content_base64:"<PNG base64>"})` (ảnh đã tạo, ≤ 10 MB). Nếu chưa thấy input file ẩn → bấm nút “Ảnh/Photo/Photo/vidéo” trong dialog để lộ input rồi thử lại. Chờ 2–8 giây cho upload xong; `snapshot`/`screenshot` xác nhận ảnh preview hiện trong dialog.
+7. **Kiểm tra trước khi đăng:** xác nhận đúng profile đang thao tác, caption đúng, ảnh hiện; nếu lỗi upload/chữ thừa → sửa hoặc dừng báo lỗi (không bấm Đăng khi còn nghi ngờ).
+8. Bấm nút **“Đăng” / “Post” / “Publier”** trong dialog (tìm ref qua `snapshot`/`find`, `act` click đúng 1 lần). Chờ dialog đóng (poll `snapshot`/`get_page_text`, tối đa ~15–20 giây).
+9. **Xác nhận bài đã đăng:** vào trang cá nhân của profile (`visit_url({id, url:"https://www.facebook.com/me"})` hoặc URL profile), chờ tải, tìm đoạn đầu caption vừa đăng trong bài mới nhất (hoặc `grep` text) → xác nhận thành công. Nếu không thấy sau khi chờ/tải lại 1 lần → báo “chưa xác nhận được bài đăng”, giữ profile mở để người dùng kiểm tra.
+10. Chỉ đăng đúng 1 bài cho mỗi profile; không like/comment/share bài khác.
+11. **Kết thúc:** thành công → `stop_profile({id})` (xác nhận `stopped`). Gặp checkpoint/xác minh hoặc lỗi không xác nhận được → **không stop**, giữ profile mở + báo người dùng.
 
 ## 5. Báo cáo
 
 Bảng theo profile:
 
-| Profile (tên + id) | Caption đã đăng (trích ngắn) | Ảnh (file + nguồn/prompt, ratio) | Kết quả đăng | Ghi chú/lỗi |
-|---|---|---|---|---|
+| Profile (tên + id) | Avatar / ảnh bìa (đã có hay đã thay + file/URL) | Chủ đề + caption đã đăng (trích ngắn) | Ảnh bài viết (file + nguồn/prompt, ratio) | Kết quả đăng | Ghi chú/lỗi |
+|---|---|---|---|---|---|
 
 - Kèm thời gian, chi phí ước tính nếu có (ArgoLink ~$0.01/ảnh 1k), file ảnh đã lưu; trạng thái cuối (đã tự tắt hay đang giữ mở).
 - **Không in** API key (`keyimage`/`keyproxy`), mật khẩu/2FA/notes.

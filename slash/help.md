@@ -28,7 +28,7 @@
 | `/open-profile` | Chỉ kiểm tra proxy rồi mở profile | Tên/id profile hoặc Facebook id (nhiều profile cách nhau dấu phẩy) |
 | `/create-profile-fb` | Tạo profile + proxy + ghi notes + đăng nhập Facebook (2FA) + đổi tên theo tên thật | `fb: ...` + `proxy: ...` (hoặc `no proxy` / `auto`), nhiều mục đánh số `1.`, `2.`… |
 | `/del-profile` | Xoá profile (vào thùng rác) + tự tắt autoRenew proxy CloudSale | Tên/id profile hoặc Facebook id (nhiều profile cách nhau dấu phẩy) |
-| `/post-wall` | AI tự viết caption + tạo ảnh AI (ArgoLink Seedream 5.5) khớp nội dung rồi đăng lên tường của chính profile | `profile: profileA` + `topic: ...` (tuỳ chọn `text`, `image`, `ratio`, `tone`, `dry-run`) |
+| `/post-wall` | AI tự chọn chủ đề/caption ngắn như người thật + tạo ảnh AI (ArgoLink Seedream 5.5) khớp nội dung + tự thay avatar/ảnh bìa nếu profile đang thiếu → đăng lên tường của chính profile | `profile: profileA` (có thể chỉ ghi tên/id); tuỳ chọn `topic`, `text`, `image`, `ratio`, `tone`, `dry-run` |
 | `/fbauto-day1` | Nuôi Facebook Day 1: lướt feed nhẹ như người thật | Tên/id profile (nhiều profile cách nhau dấu phẩy) |
 | `/fbauto-day2` | Nuôi Facebook Day 2: lướt feed + xem Reels | Tên/id profile (nhiều profile cách nhau dấu phẩy) |
 | `/fbauto-full` | Nuôi Facebook Full: feed + Reels + tham gia nhóm | Tên/id profile (nhiều profile cách nhau dấu phẩy) |
@@ -87,7 +87,8 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 |---|---|
 | Nhiều profile | Ngăn cách bằng dấu phẩy `,`: `/fbauto-*` chạy song song tối đa **3 luồng** (nhiều hơn thì chia đợt); `/open-profile` mở cùng lúc; `/del-profile` xoá tất cả profile khớp |
 | Nhập key bảo mật | Gọi `/setting` rồi nhập key vào **form nhiều ô của OpenCode** (hiện tại 2 ô: `keyproxy` CloudSale, `keyimage` ArgoLink) — không gõ key vào chat; key chỉ lưu ở `config/settings.json`, không in ra chat, không đưa lên git |
-| Tạo ảnh AI (`/post-wall`) | Cần `keyimage` (API key ArgoLink — lấy tại argolink.io/app/keys). AI tự viết caption + tự tạo ảnh Seedream 5.5 (~$0.01/ảnh 1k) khớp chủ đề rồi đăng lên tường của chính profile; có `dry-run` để xem trước caption + prompt ảnh không tốn phí |
+| Tạo ảnh AI (`/post-wall`) | Cần `keyimage` (API key ArgoLink — lấy tại argolink.io/app/keys). AI tự chọn chủ đề + viết caption ngắn như người thật + tự tạo ảnh Seedream 5.5 (~$0.01/ảnh 1k) khớp nội dung rồi đăng lên tường của chính profile; có `dry-run` để xem trước chủ đề/caption + prompt ảnh không tốn phí |
+| Avatar & ảnh bìa tự động | `/post-wall` tự kiểm tra hồ sơ: nếu chưa có avatar → lấy ảnh người thật AI từ `thispersondoesnotexist.com/random-person.jpeg`; nếu chưa có ảnh bìa → lấy ảnh từ `picsum.photos/851/315`; upload và lưu. Đã có đủ thì không đổi |
 | Proxy tự đổi IP khi die | Mỗi lần mở profile: kiểm tra proxy tối đa 3 lần; cả 3 lần die → gọi CloudSale `check-replace-ip` đổi IP gốc miễn phí (15 phút/lần/con, proxy giữ nguyên); vẫn die/thiếu `keyproxy` → báo lỗi, **không mở profile** |
 | Tab treo logo / lag | Tự đóng tab cũ + mở tab Facebook mới, tối đa 3 lần; vẫn lỗi → báo lỗi và **giữ profile mở** |
 | Kết thúc `/fbauto-*` | Hết giờ → tự tắt profile (`stop_profile`). Nếu gặp **checkpoint/xác minh** → dừng, thông báo và **giữ profile mở** để bạn tự kiểm tra |
@@ -133,11 +134,12 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 #### `/post-wall`
 | Mục | Nội dung |
 |---|---|
-| Mục đích | AI tự viết caption + tự tạo ảnh ArgoLink (Seedream 5.5) khớp nội dung rồi đăng lên tường Facebook của chính profile |
-| Input bắt buộc | `profile: profileA` (nhiều profile cách `,` → mỗi via 1 bài riêng) + `topic: ...` (hoặc `text: ...` có sẵn) |
-| Input tuỳ chọn | `image: auto` (mặc định — AI tạo ảnh) / đường dẫn file / URL; `ratio: 1:1` (mặc định), `4:3`, `3:4`, `16:9`, `9:16`…; `tone: ...`; `lang: ...`; `dry-run` (chỉ in caption + prompt ảnh, không gọi API/không đăng) |
+| Mục đích | AI tự chọn chủ đề + viết caption ngắn như người thật + tạo ảnh ArgoLink (Seedream 5.5) khớp nội dung + tự thay avatar/ảnh bìa nếu profile đang thiếu → đăng lên tường Facebook của chính profile |
+| Input bắt buộc | `profile: profileA` (nhiều profile cách `,` → mỗi via 1 bài riêng; có thể chỉ ghi mỗi tên/id profile) |
+| Input tuỳ chọn | `topic: ...` (bỏ trống → AI tự chọn chủ đề đời thường hợp lý); `text: ...` (bỏ trống → AI tự viết caption ngắn 1–3 câu, 0–2 hashtag/emoji nhẹ); `image: auto` (mặc định — AI tạo ảnh) / đường dẫn file / URL; `ratio: 1:1` (mặc định), `4:3`, `3:4`, `16:9`, `9:16`…; `tone: ...`; `lang: ...`; `dry-run` (chỉ in chủ đề/caption + prompt ảnh, không gọi API/không đăng) |
+| Avatar / ảnh bìa | Chỉ thay khi đang thiếu: avatar ← `https://thispersondoesnotexist.com/random-person.jpeg`; ảnh bìa ← `https://picsum.photos/851/315`; upload qua `upload_file` rồi Save; đã có đủ thì giữ nguyên; lỗi không chặn đăng bài |
 | Tạo ảnh | Cần `keyimage` (ArgoLink) trong `/setting`; `POST https://argolink.io/v1/images/generations`, model `seedream-5.5`, `resolution: 1k` (~$0.01/ảnh), ảnh không chữ/logo, khớp caption |
-| Đăng bài | Kiểm tra proxy → mở profile → mở hộp soạn bài (“Bạn đang nghĩ gì?”/“What's on your mind?”/“Quoi de neuf ?”) → gõ caption → `upload_file` ảnh → kiểm tra preview → bấm “Đăng”/“Post”/“Publier” → vào `facebook.com/me` xác nhận bài mới |
+| Đăng bài | Kiểm tra proxy → mở profile → vào `facebook.com/me` kiểm tra/thay avatar + bìa nếu thiếu → về trang chủ mở hộp soạn bài (“Bạn đang nghĩ gì?”/“What's on your mind?”/“Quoi de neuf ?”) → gõ caption → `upload_file` ảnh → kiểm tra preview → bấm “Đăng”/“Post”/“Publier” → vào `facebook.com/me` xác nhận bài mới |
 | Kết thúc | Thành công → tự tắt profile; checkpoint/lỗi chưa xác nhận → giữ profile mở + báo; thiếu `keyimage` → báo lỗi, không đăng |
 
 #### `/fbauto-day1` · `/fbauto-day2` · `/fbauto-full`
