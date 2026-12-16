@@ -2,7 +2,7 @@
 
 > File quy trình của skill `mate-auto` — agent phải nạp [../SKILL.md](../SKILL.md) trước (checklist MCP/MateLogin, cách gọi tool, quy tắc bảo mật, cách chờ trong Code Mode).
 
-Tạo profile MateLogin cho Facebook theo quy trình tự động: kiểm tra proxy → tạo profile → lưu notes → đăng nhập Facebook (user/pass/2FA) → lấy tên thật → đổi tên profile. Hỗ trợ nhiều profile trong một lần chạy.
+Tạo profile MateLogin cho Facebook theo quy trình tự động: kiểm tra proxy → tạo profile → lưu notes → đăng nhập Facebook (user/pass/2FA) → lấy tên thật → đổi tên profile → kiểm tra/chuẩn hoá ngôn ngữ Facebook (nếu không phải tiếng Anh hay tiếng Việt thì đổi về tiếng Việt hoặc English (US) theo tên via). Hỗ trợ nhiều profile trong một lần chạy.
 
 Tuân thủ các nguyên tắc chung trong [../SKILL.md](../SKILL.md) (không in mật khẩu/2FA/secret/cookie, bỏ lớp bọc untrusted content, MateLogin phải đang mở, `setTimeout` không tồn tại trong Code Mode — chờ bằng shell `Start-Sleep -Seconds N`).
 
@@ -156,15 +156,37 @@ Trang thường gặp: `/two_step_verification/two_factor/...` — “Go to your
    - Chỉ chấp nhận tên hợp lệ (khác rỗng, không phải “Facebook”, không phải chuỗi điều hướng).
 3. Nếu lấy được tên thật → `update_profile({id, name: <tên_thật>})` → kiểm tra `get_profile({id})` xác nhận tên mới (bỏ lớp bọc untrusted).
 4. Nếu không lấy được tên → giữ tên `user`, ghi chú trong báo cáo là chưa đổi được tên.
+5. Sau khi có tên thật (hoặc fallback `user`) → sang **Bước H** để kiểm tra/chuẩn hoá ngôn ngữ Facebook.
+
+### Bước H — Kiểm tra & chuẩn hoá ngôn ngữ Facebook (bắt buộc)
+
+Mục tiêu: sau khi đăng nhập và lấy tên thật, ngôn ngữ giao diện Facebook phải là **tiếng Anh** hoặc **tiếng Việt**. Nếu đang là ngôn ngữ khác (Pháp, Tây Ban Nha, Bồ Đào Nha, Đức, Trung, Ả Rập, Nhật, Hàn…) → bắt buộc đổi lại theo tên via.
+
+1. **Xác định ngôn ngữ đích từ tên via:**
+   - Tên via (tên thật vừa lấy ở Bước G; nếu chưa đổi được tên thì dùng `user`) là **tiếng Việt** (có dấu tiếng Việt như ă/â/đ/ê/ô/ơ/ư + dấu thanh, hoặc họ tên Việt rõ ràng như Nguyễn/Trần/Lê/Phạm/Hoàng/Võ/Đặng/Bùi/Đỗ/Hồ/Ngô/Dương/Lý…) → đích: **Tiếng Việt** (Vietnamese).
+   - Còn lại (tên tiếng Anh rõ ràng) → đích: **English (US)**.
+2. **Kiểm tra ngôn ngữ Facebook hiện tại** bằng `get_page_text`/`snapshot`/title tab:
+   - **Đã là tiếng Việt** (menu “Trang chủ”, “Bạn bè”, “Thông báo”, “Menu trên Facebook”…) hoặc **tiếng Anh** (“Home”, “Friends”, “Notifications”, “Facebook Menu”…) → đúng phạm vi cho phép → **giữ nguyên, không cần đổi** (không tự ý đổi Việt↔Anh).
+   - **Ngôn ngữ khác** (Pháp: “Accueil”, “Ami(e)s”; Tây Ban Nha: “Inicio”, “Amigos”; Đức: “Startseite”; Bồ Đào Nha: “Página inicial”; Trung/Ả Rập/Nhật/Hàn…; hoặc không nhận diện được là tiếng Anh hay tiếng Việt) → làm bước 3.
+3. **Đổi ngôn ngữ tài khoản:**
+   - `visit_url({id, url:"https://www.facebook.com/settings/?tab=language"})`; chờ ~3–5 giây. Nếu bị đẩy về `/login` → kiểm tra lại phiên đăng nhập (quay lại Bước C/F), không coi là đã xong.
+   - Tìm mục **“Ngôn ngữ tài khoản” / “Ngôn ngữ Facebook” / “Facebook language” / “Langue de Facebook”** (trang “Ngôn ngữ và khu vực” / “Language and region” / “Langue et région”). Bấm nút chọn/chỉnh sửa ngôn ngữ (dropdown hoặc “Chỉnh sửa”/“Edit”/“Modifier”).
+   - Chọn ngôn ngữ đích ở bước 1:
+     - Tiếng Việt → chọn **“Tiếng Việt”** (Vietnamese).
+     - Tiếng Anh → chọn **“English (US)”** (hoặc English).
+     - Nếu danh sách dài, gõ “Tiếng Việt” / “English” vào ô tìm kiếm của dropdown.
+   - Bấm **Lưu thay đổi / Save / Enregistrer / Xong / Done** (nếu có bước xác nhận). Chờ 5–8 giây để Facebook tải lại giao diện. Nếu hiện bảng **“Save password?” / “Lưu mật khẩu?”** của Chrome → bấm `Save` như quy tắc chung.
+4. **Xác nhận:** `tabs` + `get_page_text`/`snapshot` thấy giao diện đã đúng ngôn ngữ đích (tiếng Việt: “Trang chủ”/“Bạn bè”…; tiếng Anh: “Home”/“Friends”…). Có thể mở lại `https://www.facebook.com/settings/?tab=language` để kiểm tra mục ngôn ngữ đang chọn đúng. Nếu chưa đúng → thử lại bước 3 **tối đa 1 lần**; vẫn không đổi được → ghi rõ lỗi “chưa đổi được ngôn ngữ Facebook” vào báo cáo, giữ profile mở để người dùng kiểm tra tay (không in secrets).
+5. Không đổi sang ngôn ngữ khác ngoài tiếng Việt / English (US); không đổi khi Facebook đã là tiếng Anh hoặc tiếng Việt.
 
 ## 3. Báo cáo kết quả
 
 Sau khi xử lý xong tất cả các mục, tổng hợp bảng:
 
-| # | user | Profile ID | Proxy | Đăng nhập | Tên profile sau cùng | Ghi chú/lỗi |
-|---|---|---|---|---|---|---|
+| # | user | Profile ID | Proxy | Đăng nhập | Tên profile sau cùng | Ngôn ngữ FB | Ghi chú/lỗi |
+|---|---|---|---|---|---|---|---|
 
-- Với mục thành công: tên thật của tài khoản Facebook + xác nhận đã đổi tên profile.
+- Với mục thành công: tên thật của tài khoản Facebook + xác nhận đã đổi tên profile; ghi ngôn ngữ FB trước → sau (đã đổi theo tên via hay giữ nguyên vì đã là tiếng Anh/tiếng Việt).
 - Với mục lỗi: nêu rõ lỗi ở bước nào (proxy chết → không tạo profile; thiếu/sai định dạng sau khi bỏ nhãn; sai mật khẩu; người dùng bỏ qua xác minh; không lấy được tên…).
 - **Tuyệt đối không in** password, 2FA secret, mã 2FA, email password, recovery mail password hay chuỗi notes trong báo cáo.
 

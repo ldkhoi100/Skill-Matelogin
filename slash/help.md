@@ -26,7 +26,7 @@
 | `/help` | Xem hướng dẫn này (dạng bảng) | Không cần (có thể `/help <tên-lệnh>`) |
 | `/setting` | Đặt/cập nhật API key CloudSale (`keyproxy`) và API key ArgoLink tạo ảnh (`keyimage`), hoặc xem trạng thái | Form nhiều ô của OpenCode khi được hỏi — hiện tại **2 ô `keyproxy`, `keyimage`**: dán key vào ô tương ứng, để trống = giữ nguyên/xem trạng thái |
 | `/open-profile` | Chỉ kiểm tra proxy rồi mở profile | Tên/id profile hoặc Facebook id (nhiều profile cách nhau dấu phẩy) |
-| `/create-profile-fb` | Tạo profile + proxy + ghi notes + đăng nhập Facebook (2FA) + đổi tên theo tên thật | `fb: ...` + `proxy: ...` (hoặc `no proxy` / `auto`), nhiều mục đánh số `1.`, `2.`… |
+| `/create-profile-fb` | Tạo profile + proxy + ghi notes + đăng nhập Facebook (2FA) + đổi tên theo tên thật + chuẩn hoá ngôn ngữ FB (nếu không phải Anh/Việt thì đổi theo tên via) | `fb: ...` + `proxy: ...` (hoặc `no proxy` / `auto`), nhiều mục đánh số `1.`, `2.`… |
 | `/del-profile` | Xoá profile (vào thùng rác) + tự tắt autoRenew proxy CloudSale | Tên/id profile hoặc Facebook id (nhiều profile cách nhau dấu phẩy) |
 | `/post-wall` | AI tự chọn chủ đề/caption ngắn như người thật + tạo ảnh AI (ArgoLink Seedream 5.5) khớp nội dung + tự thay avatar/ảnh bìa nếu profile đang thiếu → đăng lên tường của chính profile | `profile: profileA` (có thể chỉ ghi tên/id); tuỳ chọn `topic`, `text`, `image`, `ratio`, `tone`, `dry-run` |
 | `/fbauto-day1` | Nuôi Facebook Day 1: lướt feed nhẹ như người thật | Tên/id profile (nhiều profile cách nhau dấu phẩy) |
@@ -121,7 +121,8 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 |---|---|
 | Input mỗi mục | `fb: user\|pass\|2FA\|email\|pass_email\|recovery_mail` (3 trường cuối tuỳ chọn; nhãn thừa như `15k` tự bỏ; secret 2FA tự bỏ khoảng trắng) + `proxy: ...` |
 | Proxy | `http ip:port:user:pass` / `https` / `socks5` \| `no proxy` \| `auto` (mua CloudSale IPv4 Giá Rẻ ưu tiên Viettel Dân Cư, 1 ngày, HTTP, autoRenew=true) |
-| Quy trình | Kiểm tra proxy (3 lần die → đổi IP gốc) → tạo profile tên `user`, lưu notes → mở Facebook → điền user/pass → xử lý xác minh (nhờ bạn nếu cần) → 2FA bằng mã từ `api2fa.com/api/<secret>` → lấy tên thật ở `facebook.com/me` → đổi tên profile |
+| Quy trình | Kiểm tra proxy (3 lần die → đổi IP gốc) → tạo profile tên `user`, lưu notes → mở Facebook → điền user/pass → xử lý xác minh (nhờ bạn nếu cần) → 2FA bằng mã từ `api2fa.com/api/<secret>` → lấy tên thật ở `facebook.com/me` → đổi tên profile → chuẩn hoá ngôn ngữ Facebook |
+| Ngôn ngữ Facebook | Nếu ngôn ngữ FB không phải tiếng Anh hay tiếng Việt → vào `https://www.facebook.com/settings/?tab=language` → chọn ngôn ngữ tài khoản → đổi theo tên via: tên Việt → **Tiếng Việt**, tên Anh → **English (US)** → Lưu → xác nhận giao diện. Đã là tiếng Anh/tiếng Việt thì giữ nguyên |
 | Nhiều mục | Đánh số `1.`, `2.`, … mỗi mục một profile; xử lý lần lượt |
 | Lưu ý | Gặp xác minh người thật/checkpoint → thông báo và chờ bạn xác minh xong rồi tiếp tục; không in mật khẩu/2FA/notes |
 
