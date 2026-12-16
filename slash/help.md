@@ -24,10 +24,11 @@
 | Lệnh | Làm gì | Input |
 |---|---|---|
 | `/help` | Xem hướng dẫn này (dạng bảng) | Không cần (có thể `/help <tên-lệnh>`) |
-| `/setting` | Đặt/cập nhật API key CloudSale (`keyproxy`) hoặc xem trạng thái | Form nhiều ô của OpenCode khi được hỏi — hiện tại **1 ô `keyproxy`**: dán `<API_KEY>`, để trống = giữ nguyên/xem trạng thái |
+| `/setting` | Đặt/cập nhật API key CloudSale (`keyproxy`) và API key ArgoLink tạo ảnh (`keyimage`), hoặc xem trạng thái | Form nhiều ô của OpenCode khi được hỏi — hiện tại **2 ô `keyproxy`, `keyimage`**: dán key vào ô tương ứng, để trống = giữ nguyên/xem trạng thái |
 | `/open-profile` | Chỉ kiểm tra proxy rồi mở profile | Tên/id profile hoặc Facebook id (nhiều profile cách nhau dấu phẩy) |
 | `/create-profile-fb` | Tạo profile + proxy + ghi notes + đăng nhập Facebook (2FA) + đổi tên theo tên thật | `fb: ...` + `proxy: ...` (hoặc `no proxy` / `auto`), nhiều mục đánh số `1.`, `2.`… |
 | `/del-profile` | Xoá profile (vào thùng rác) + tự tắt autoRenew proxy CloudSale | Tên/id profile hoặc Facebook id (nhiều profile cách nhau dấu phẩy) |
+| `/post-wall` | AI tự viết caption + tạo ảnh AI (ArgoLink Seedream 5.5) khớp nội dung rồi đăng lên tường của chính profile | `profile: profileA` + `topic: ...` (tuỳ chọn `text`, `image`, `ratio`, `tone`, `dry-run`) |
 | `/fbauto-day1` | Nuôi Facebook Day 1: lướt feed nhẹ như người thật | Tên/id profile (nhiều profile cách nhau dấu phẩy) |
 | `/fbauto-day2` | Nuôi Facebook Day 2: lướt feed + xem Reels | Tên/id profile (nhiều profile cách nhau dấu phẩy) |
 | `/fbauto-full` | Nuôi Facebook Full: feed + Reels + tham gia nhóm | Tên/id profile (nhiều profile cách nhau dấu phẩy) |
@@ -55,6 +56,10 @@
 
 /del-profile: profileA, profileB
 
+/post-wall:
+profile: profileA
+topic: Buổi sáng uống cà phê ở quán quen, thấy yên bình
+
 /create-profile-fb:
 1.
 fb: user|pass|2FA|email|pass_email|recovery_mail
@@ -81,7 +86,8 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 | Chủ đề | Nội dung |
 |---|---|
 | Nhiều profile | Ngăn cách bằng dấu phẩy `,`: `/fbauto-*` chạy song song tối đa **3 luồng** (nhiều hơn thì chia đợt); `/open-profile` mở cùng lúc; `/del-profile` xoá tất cả profile khớp |
-| Nhập key bảo mật | Gọi `/setting` rồi nhập key vào **ô trả lời OpenCode** (không gõ key vào chat); key chỉ lưu ở `config/settings.json`, không in ra chat, không đưa lên git |
+| Nhập key bảo mật | Gọi `/setting` rồi nhập key vào **form nhiều ô của OpenCode** (hiện tại 2 ô: `keyproxy` CloudSale, `keyimage` ArgoLink) — không gõ key vào chat; key chỉ lưu ở `config/settings.json`, không in ra chat, không đưa lên git |
+| Tạo ảnh AI (`/post-wall`) | Cần `keyimage` (API key ArgoLink — lấy tại argolink.io/app/keys). AI tự viết caption + tự tạo ảnh Seedream 5.5 (~$0.01/ảnh 1k) khớp chủ đề rồi đăng lên tường của chính profile; có `dry-run` để xem trước caption + prompt ảnh không tốn phí |
 | Proxy tự đổi IP khi die | Mỗi lần mở profile: kiểm tra proxy tối đa 3 lần; cả 3 lần die → gọi CloudSale `check-replace-ip` đổi IP gốc miễn phí (15 phút/lần/con, proxy giữ nguyên); vẫn die/thiếu `keyproxy` → báo lỗi, **không mở profile** |
 | Tab treo logo / lag | Tự đóng tab cũ + mở tab Facebook mới, tối đa 3 lần; vẫn lỗi → báo lỗi và **giữ profile mở** |
 | Kết thúc `/fbauto-*` | Hết giờ → tự tắt profile (`stop_profile`). Nếu gặp **checkpoint/xác minh** → dừng, thông báo và **giữ profile mở** để bạn tự kiểm tra |
@@ -96,8 +102,8 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 | Mục | Nội dung |
 |---|---|
 | Mục đích | Lưu cấu hình skill (API key CloudSale `keyproxy`), hoặc xem trạng thái |
-| Input | Form nhiều ô của OpenCode (`question`): hiện tại **1 ô `keyproxy`** — dán `<API_KEY>` vào ô đó (sau này thêm ô cho khoá khác); vẫn hỗ trợ truyền nhanh `khoá: giá trị` sau `/setting` |
-| Để trống | Ô để trống/chọn “Để trống — giữ nguyên” → giữ key cũ; tất cả ô trống/hủy → chỉ xem trạng thái: `keyproxy` đã đặt chưa (che dạng `2a90…3bb4`), tên khoá khác |
+| Input | Form nhiều ô của OpenCode (`question`): hiện tại **2 ô `keyproxy` (CloudSale) và `keyimage` (ArgoLink)** — dán key vào ô tương ứng (sau này thêm ô cho khoá khác); vẫn hỗ trợ truyền nhanh `khoá: giá trị` sau `/setting` |
+| Để trống | Ô để trống/chọn “Để trống — giữ nguyên” → giữ key cũ; tất cả ô trống/hủy → chỉ xem trạng thái: từng key đã đặt chưa (che dạng `2a90…3bb4`), tên khoá khác |
 | Kết quả | Báo đã lưu (key che) + kiểm tra; không in key |
 
 #### `/open-profile`
@@ -123,6 +129,16 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 | Input | `profileA` hoặc `profileA, profileB` (tên/id/Facebook id) |
 | Quy trình | Resolve profile → nếu đang chạy thì tắt → tìm proxy của profile → tìm đơn CloudSale khớp `ip:port` → tắt `autoRenew` (`autoRenew:false`) nếu đang bật → `delete_profile` (đưa vào **thùng rác**, khôi phục được) |
 | Báo cáo | Từng token: profile, proxy, đơn CloudSale, autoRenew trước→sau, kết quả xoá, lỗi (không in key/mật khẩu) |
+
+#### `/post-wall`
+| Mục | Nội dung |
+|---|---|
+| Mục đích | AI tự viết caption + tự tạo ảnh ArgoLink (Seedream 5.5) khớp nội dung rồi đăng lên tường Facebook của chính profile |
+| Input bắt buộc | `profile: profileA` (nhiều profile cách `,` → mỗi via 1 bài riêng) + `topic: ...` (hoặc `text: ...` có sẵn) |
+| Input tuỳ chọn | `image: auto` (mặc định — AI tạo ảnh) / đường dẫn file / URL; `ratio: 1:1` (mặc định), `4:3`, `3:4`, `16:9`, `9:16`…; `tone: ...`; `lang: ...`; `dry-run` (chỉ in caption + prompt ảnh, không gọi API/không đăng) |
+| Tạo ảnh | Cần `keyimage` (ArgoLink) trong `/setting`; `POST https://argolink.io/v1/images/generations`, model `seedream-5.5`, `resolution: 1k` (~$0.01/ảnh), ảnh không chữ/logo, khớp caption |
+| Đăng bài | Kiểm tra proxy → mở profile → mở hộp soạn bài (“Bạn đang nghĩ gì?”/“What's on your mind?”/“Quoi de neuf ?”) → gõ caption → `upload_file` ảnh → kiểm tra preview → bấm “Đăng”/“Post”/“Publier” → vào `facebook.com/me` xác nhận bài mới |
+| Kết thúc | Thành công → tự tắt profile; checkpoint/lỗi chưa xác nhận → giữ profile mở + báo; thiếu `keyimage` → báo lỗi, không đăng |
 
 #### `/fbauto-day1` · `/fbauto-day2` · `/fbauto-full`
 | Mục | Nội dung |
