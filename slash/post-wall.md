@@ -88,12 +88,15 @@ Với từng profile (nếu nhiều profile: xử lý lần lượt từng profi
      1. Tải ảnh bìa: `curl -L -A "Mozilla/5.0" -o "<media>/cover-<ts>.jpg" "https://picsum.photos/851/315"` (JPEG 851×315; kiểm tra magic `FF D8`; thử lại tối đa 2 lần).
      2. Trên trang cá nhân: bấm **Add cover photo / Thêm ảnh bìa / Ajouter une photo de couverture** → nếu có bước chọn “Upload photo / Tải ảnh lên / Importer une photo” thì bấm → `upload_file` ảnh cover (selector `input[type=file]`) → chờ preview → bấm **Save / Lưu / Enregistrer** (chấp nhận crop mặc định); chờ 3–6 giây, xác nhận không còn nút “Add cover photo”.
    - Lưu các file avatar/bìa vào thư mục media (`~/.config/opencode/mate-auto-media/` hoặc thư mục media của skill). **Lỗi upload/không đổi được:** ghi rõ lỗi vào báo cáo; nếu gặp checkpoint/xác minh → dừng, giữ profile mở, báo (không cố lách). Lỗi avatar/bìa **không chặn** việc đăng bài (tiếp tục nếu profile bình thường) nhưng phải ghi chú trong báo cáo.
-4. **Mở hộp soạn bài trên trang chủ:** `visit_url({id, url:"https://www.facebook.com/"})`; tìm ô/placeholder **“Bạn đang nghĩ gì?”** / **“What's on your mind?”** / **“Quoi de neuf ?”** / **“Créer une publication”** (qua `find`/`snapshot`) rồi `act` click để mở dialog soạn bài (nếu cần bấm nút “Tạo bài viết”/“Create post”/“Créer une publication”). Chờ ~1–2 giây.
-5. Trong dialog: `snapshot` tìm ô nhập nội dung (`textbox`/`[contenteditable]`) → gõ caption (`act` type/`type_text`, giữ xuống dòng). Kiểm tra `snapshot`/`diff` thấy chữ đã vào đúng.
+4. **Mở hộp soạn bài trên trang chủ:** `visit_url({id, url:"https://www.facebook.com/"})`; tìm ô/placeholder **“Bạn đang nghĩ gì?”** / **“What's on your mind?”** / **“Quoi de neuf ?”** / **“Créer une publication”** (qua `find`/`snapshot`) rồi `act` click để mở dialog soạn bài (nếu cần bấm nút “Tạo bài viết”/“Create post”/“Créer une publication”). Chờ ~1–2 giây. Nếu Facebook hiện các bước “Xem lại đối tượng/Cập nhật cài đặt” → bấm “Tiếp tục” rồi “Lưu” (giữ mặc định) để vào được dialog soạn bài.
+4b. **Bắt buộc trước khi đăng — chế độ Công khai + TẮT nhãn AI:**
+   - **Đặt chế độ Công khai (Public) cho bài:** trong dialog, bấm nút đối tượng hiện tại cạnh tên profile (thường là **“Bạn bè”/“Friends”/“Ami(e)s”**) → chọn **“Công khai”/“Public”** → xác nhận nút đối tượng hiển thị **Công khai/Public**. Không để Bạn bè/Bạn thân/Chỉ mình tôi.
+   - **Tắt nhãn AI (AI label):** tìm nút **“Nhãn AI đang bật” / “AI label on”** trong dialog → bấm để **tắt** → xác nhận thành **“Nhãn AI đang tắt” / “AI label off”**. Nếu đã hiển thị “Nhãn AI đang tắt” thì giữ nguyên; **tuyệt đối không bật nhãn AI**. Nếu không tìm thấy nút nhãn AI → ghi chú “không thấy nút nhãn AI” và tiếp tục (không tự bật).
+5. Trong dialog: `snapshot`/`find({role:"textbox"})` tìm ô nhập nội dung (`textbox`/`[contenteditable]`) → gõ caption (`act` type/`type_text`, giữ xuống dòng). Kiểm tra `snapshot`/`extract` thấy chữ đã vào đúng. **Lưu ý:** sau khi upload ảnh, dialog có thể render lại ô nhập mới (placeholder quay lại) → phải kiểm tra lại caption còn hiển thị trong dialog; nếu mất thì gõ lại vào ô nhập hiện tại trước khi bấm Đăng.
 6. **Đính ảnh:** gọi `upload_file({id, selector:"input[type='file']", file_name:"post.png", content_base64:"<PNG base64>"})` (ảnh đã tạo, ≤ 10 MB). Nếu chưa thấy input file ẩn → bấm nút “Ảnh/Photo/Photo/vidéo” trong dialog để lộ input rồi thử lại. Chờ 2–8 giây cho upload xong; `snapshot`/`screenshot` xác nhận ảnh preview hiện trong dialog.
-7. **Kiểm tra trước khi đăng:** xác nhận đúng profile đang thao tác, caption đúng, ảnh hiện; nếu lỗi upload/chữ thừa → sửa hoặc dừng báo lỗi (không bấm Đăng khi còn nghi ngờ).
+7. **Kiểm tra trước khi đăng:** xác nhận đúng profile đang thao tác, caption đúng, ảnh hiện, **nút đối tượng đang là Công khai/Public**, và **nhãn AI đang tắt** (“Nhãn AI đang tắt”/“AI label off”); nếu lỗi upload/chữ thừa/còn Bạn bè/còn nhãn AI bật → sửa hoặc dừng báo lỗi (không bấm Đăng khi còn nghi ngờ).
 8. Bấm nút **“Đăng” / “Post” / “Publier”** trong dialog (tìm ref qua `snapshot`/`find`, `act` click đúng 1 lần). Chờ dialog đóng (poll `snapshot`/`get_page_text`, tối đa ~15–20 giây).
-9. **Xác nhận bài đã đăng:** vào trang cá nhân của profile (`visit_url({id, url:"https://www.facebook.com/me"})` hoặc URL profile), chờ tải, tìm đoạn đầu caption vừa đăng trong bài mới nhất (hoặc `grep` text) → xác nhận thành công. Nếu không thấy sau khi chờ/tải lại 1 lần → báo “chưa xác nhận được bài đăng”, giữ profile mở để người dùng kiểm tra.
+9. **Xác nhận bài đã đăng:** vào trang cá nhân của profile (`visit_url({id, url:"https://www.facebook.com/me"})` hoặc URL profile), chờ tải, tìm đoạn đầu caption vừa đăng trong bài mới nhất (hoặc `grep` text) → xác nhận thành công. Kiểm tra thêm: bài hiển thị **Công khai/Public** (hoặc không có dấu “Bạn bè”/“Friends” cạnh giờ đăng) và **không có nhãn “Nội dung AI”/“AI info”/“AI-generated”**; nếu Facebook vẫn tự gắn nhãn AI dù đã tắt trong dialog → ghi rõ trong báo cáo là “Facebook tự gắn nhãn AI ngoài ý muốn”. Nếu không thấy bài sau khi chờ/tải lại 1 lần → báo “chưa xác nhận được bài đăng”, giữ profile mở để người dùng kiểm tra.
 10. Chỉ đăng đúng 1 bài cho mỗi profile; không like/comment/share bài khác.
 11. **Kết thúc:** thành công → `stop_profile({id})` (xác nhận `stopped`). Gặp checkpoint/xác minh hoặc lỗi không xác nhận được → **không stop**, giữ profile mở + báo người dùng.
 
@@ -101,8 +104,8 @@ Với từng profile (nếu nhiều profile: xử lý lần lượt từng profi
 
 Bảng theo profile:
 
-| Profile (tên + id) | Avatar / ảnh bìa (đã có hay đã thay + file/URL) | Chủ đề + caption đã đăng (trích ngắn) | Ảnh bài viết (file + nguồn/prompt, ratio) | Kết quả đăng | Ghi chú/lỗi |
-|---|---|---|---|---|---|
+| Profile (tên + id) | Avatar / ảnh bìa (đã có hay đã thay + file/URL) | Chủ đề + caption đã đăng (trích ngắn) | Ảnh bài viết (file + nguồn/prompt, ratio) | Chế độ đăng (Công khai) & nhãn AI (tắt/chưa thấy/tự gắn) | Kết quả đăng | Ghi chú/lỗi |
+|---|---|---|---|---|---|---|
 
 - Kèm thời gian, chi phí ước tính nếu có (ArgoLink ~$0.01/ảnh 1k), file ảnh đã lưu; trạng thái cuối (đã tự tắt hay đang giữ mở).
 - **Không in** API key (`keyimage`/`keyproxy`), mật khẩu/2FA/notes.
