@@ -24,9 +24,12 @@ Skill OpenCode điều khiển **MateLogin** (trình duyệt anti-detect) qua MC
 
 ## API key CloudSale
 
-- Đặt/cập nhật: `/setting keyproxy: <API_KEY>` (xem trạng thái, không cần input: `/setting`).
+- Đặt/cập nhật: gọi `/setting`, rồi nhập `keyproxy: <API_KEY>` vào **ô input của OpenCode** (không gõ key vào chat). Command wrapper ghi phần input ẩn vào file tạm `~/.config/opencode/mate-auto-setting.input`, nên key không xuất hiện trong nội dung chat; agent đọc file, lưu vào `config/settings.json` rồi xoá file tạm.
+- Nhiều input (cho sau này): nhập nhiều mục `khoá: giá trị` cách nhau bởi `;` hoặc xuống dòng, ví dụ `keyproxy: <API_KEY>; key2: value2`. Các khoá lạ được lưu vào `config/settings.json` để dùng cho tính năng sau.
+- Có thể để trống ô input khi gọi `/setting` → chỉ xem trạng thái cấu hình hiện tại (`keyproxy` được che dạng `2a90…3bb4`).
 - Key được lưu tại `config/settings.json` trong thư mục skill (đã nằm trong `.gitignore`, **không commit lên git**).
-- Không có key vẫn dùng mọi tính năng khác; chỉ các tính năng CloudSale sẽ báo cần `/setting keyproxy: ...`.
+- Không có key vẫn dùng mọi tính năng khác; chỉ các tính năng CloudSale sẽ báo cần `/setting`.
+- Shell block trong `commands/setting.md` dùng PowerShell (Windows). Trên macOS/Linux, thay shell block đó bằng lệnh shell tương ứng (ghi `$ARGUMENTS` vào `~/.config/opencode/mate-auto-setting.input` nếu chứa `keyproxy`, nếu không thì in `/setting $ARGUMENTS`).
 
 ## Slash commands
 
