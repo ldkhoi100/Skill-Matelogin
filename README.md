@@ -15,10 +15,10 @@ Skill OpenCode điều khiển **MateLogin** (trình duyệt anti-detect) qua MC
    - Project: `.opencode/skills/mate-auto`.
 2. Mở cuộc trò chuyện mới trong OpenCode và nhắn: **“áp dụng skill mate-auto”** (hoặc `@mate-auto`).
 3. Agent tự chạy bootstrap trong `SKILL.md`:
-   - Copy 6 slash command wrappers từ `install/commands/` → `~/.config/opencode/commands/`.
+   - Copy 7 slash command wrappers từ `install/commands/` → `~/.config/opencode/commands/`.
    - Tự thêm MCP `matelogin-mcp` vào `~/.config/opencode/opencode.json` nếu chưa có (giữ nguyên các server khác).
    - Kiểm tra `config/settings.json` (`keyproxy`) — nếu chưa có sẽ hỏi bạn muốn nhập API key CloudSale ngay không (không bắt buộc).
-4. Xong. Có thể gọi `/setting`, `/create-profile-fb`, `/del-profile`, `/fbauto-day1`, `/fbauto-day2`, `/fbauto-full`.
+4. Xong. Có thể gọi `/setting`, `/create-profile-fb`, `/del-profile`, `/open-profile`, `/fbauto-day1`, `/fbauto-day2`, `/fbauto-full`.
 
 > Không cần tự copy thư mục `commands` hay sửa `opencode.json` bằng tay — bootstrap làm hết.
 
@@ -35,6 +35,7 @@ Skill OpenCode điều khiển **MateLogin** (trình duyệt anti-detect) qua MC
 | `/setting keyproxy: <API_KEY>` | Lưu/đổi API key CloudSale (hoặc xem trạng thái) |
 | `/create-profile-fb` | Tạo profile từ input `fb: user\|pass\|2FA\|email\|pass_email\|recovery_mail` + `proxy: ...`/`no proxy`/`auto` (auto: mua proxy IPv4 Giá Rẻ ưu tiên Viettel Dân Cư, 1 ngày, HTTP, autoRenew=true), ghi notes, đăng nhập Facebook + 2FA, đổi tên profile theo tên thật |
 | `/del-profile` | Xoá profile (vào thùng rác) theo tên/id/Facebook id (nhiều profile ngăn cách bởi dấu phẩy), tự tắt `autoRenew` proxy CloudSale tương ứng |
+| `/open-profile` | Chỉ kiểm tra proxy (tự đổi IP gốc nếu die) rồi mở profile theo tên/id/Facebook id; nhiều profile ngăn cách bởi dấu phẩy → mở cùng lúc; không mở Facebook, không đóng/sửa profile |
 | `/fbauto-day1` | Nuôi Facebook Day 1: F5 + Home, lướt feed chỉ cuộn xuống, chu kỳ ngẫu nhiên 2–4 phút 30 giây, xem 0–2 bài ảnh/video, like 0–2 lần; chạy song song tối đa 3 luồng khi input có dấu phẩy |
 | `/fbauto-day2` | Nuôi Facebook Day 2: chu kỳ 5–8 phút, 65% feed / 35% Reels (`facebook.com/reel/?s=tab`, mỗi reel 5–30 giây, chuyển reel bằng nút icon mũi tên xuống), 3–5 bài ảnh/video, like feed 2–3 + reel 1–3 |
 | `/fbauto-full` | Nuôi Facebook Full: chu kỳ 8–15 phút, 65% feed / 35% Reels, từ 7 bài ảnh/video, like 5–10 lần, vào `facebook.com/groups/discover` tham gia 0–2 nhóm (gặp bảng câu hỏi thì tắt, không trả lời) |
