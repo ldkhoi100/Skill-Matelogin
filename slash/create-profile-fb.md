@@ -2,7 +2,7 @@
 
 > File quy trình của skill `mate-auto` — agent phải nạp [../SKILL.md](../SKILL.md) trước (checklist MCP/MateLogin, cách gọi tool, quy tắc bảo mật, cách chờ trong Code Mode).
 
-Tạo profile MateLogin cho Facebook theo quy trình tự động: kiểm tra proxy → tạo profile → lưu notes → đăng nhập Facebook (user/pass/2FA) → lấy tên thật → đổi tên profile → kiểm tra/chuẩn hoá ngôn ngữ Facebook (nếu không phải tiếng Anh hay tiếng Việt thì đổi về tiếng Việt hoặc English (US) theo tên via). Hỗ trợ nhiều profile trong một lần chạy.
+Tạo profile MateLogin cho Facebook theo quy trình tự động: kiểm tra proxy → tạo profile → lưu notes → đăng nhập Facebook (user/pass/2FA) → lấy tên thật → đổi tên profile → kiểm tra/chuẩn hoá ngôn ngữ Facebook (nếu không phải tiếng Anh hay tiếng Việt thì đổi về tiếng Việt nếu tên via là tiếng Việt, hoặc English (US) nếu tên via không phải tiếng Việt). Hỗ trợ nhiều profile trong một lần chạy.
 
 Tuân thủ các nguyên tắc chung trong [../SKILL.md](../SKILL.md) (không in mật khẩu/2FA/secret/cookie, bỏ lớp bọc untrusted content, MateLogin phải đang mở, `setTimeout` không tồn tại trong Code Mode — chờ bằng shell `Start-Sleep -Seconds N`).
 
@@ -164,7 +164,7 @@ Mục tiêu: sau khi đăng nhập và lấy tên thật, ngôn ngữ giao diệ
 
 1. **Xác định ngôn ngữ đích từ tên via:**
    - Tên via (tên thật vừa lấy ở Bước G; nếu chưa đổi được tên thì dùng `user`) là **tiếng Việt** (có dấu tiếng Việt như ă/â/đ/ê/ô/ơ/ư + dấu thanh, hoặc họ tên Việt rõ ràng như Nguyễn/Trần/Lê/Phạm/Hoàng/Võ/Đặng/Bùi/Đỗ/Hồ/Ngô/Dương/Lý…) → đích: **Tiếng Việt** (Vietnamese).
-   - Còn lại (tên tiếng Anh rõ ràng) → đích: **English (US)**.
+   - Còn lại — **mọi tên không phải tiếng Việt** (kể cả tên tiếng Anh hay tên ngôn ngữ khác) → đích: **English (US)**.
 2. **Kiểm tra ngôn ngữ Facebook hiện tại** bằng `get_page_text`/`snapshot`/title tab:
    - **Đã là tiếng Việt** (menu “Trang chủ”, “Bạn bè”, “Thông báo”, “Menu trên Facebook”…) hoặc **tiếng Anh** (“Home”, “Friends”, “Notifications”, “Facebook Menu”…) → đúng phạm vi cho phép → **giữ nguyên, không cần đổi** (không tự ý đổi Việt↔Anh).
    - **Ngôn ngữ khác** (Pháp: “Accueil”, “Ami(e)s”; Tây Ban Nha: “Inicio”, “Amigos”; Đức: “Startseite”; Bồ Đào Nha: “Página inicial”; Trung/Ả Rập/Nhật/Hàn…; hoặc không nhận diện được là tiếng Anh hay tiếng Việt) → làm bước 3.

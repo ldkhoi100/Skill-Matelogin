@@ -123,7 +123,7 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 | Input mỗi mục | `fb: user\|pass\|2FA\|email\|pass_email\|recovery_mail` (3 trường cuối tuỳ chọn; nhãn thừa như `15k` tự bỏ; secret 2FA tự bỏ khoảng trắng) + `proxy: ...` |
 | Proxy | `http ip:port:user:pass` / `https` / `socks5` \| `no proxy` \| `auto` (mua CloudSale IPv4 Giá Rẻ ưu tiên Viettel Dân Cư, 1 ngày, HTTP, autoRenew=true) |
 | Quy trình | Kiểm tra proxy (3 lần die → đổi IP gốc) → tạo profile tên `user`, lưu notes → mở Facebook → điền user/pass → xử lý xác minh (nhờ bạn nếu cần) → 2FA bằng mã từ `api2fa.com/api/<secret>` → lấy tên thật ở `facebook.com/me` → đổi tên profile → chuẩn hoá ngôn ngữ Facebook |
-| Ngôn ngữ Facebook | Nếu ngôn ngữ FB không phải tiếng Anh hay tiếng Việt → vào `https://www.facebook.com/settings/?tab=language` → chọn ngôn ngữ tài khoản → đổi theo tên via: tên Việt → **Tiếng Việt**, tên Anh → **English (US)** → Lưu → xác nhận giao diện. Đã là tiếng Anh/tiếng Việt thì giữ nguyên |
+| Ngôn ngữ Facebook | Nếu ngôn ngữ FB không phải tiếng Anh hay tiếng Việt → vào `https://www.facebook.com/settings/?tab=language` → chọn ngôn ngữ tài khoản → đổi theo tên via: tên Việt → **Tiếng Việt**, tên không phải tiếng Việt → **English (US)** → Lưu → xác nhận giao diện. Đã là tiếng Anh/tiếng Việt thì giữ nguyên |
 | Nhiều mục | Đánh số `1.`, `2.`, … mỗi mục một profile; xử lý lần lượt |
 | Lưu ý | Gặp xác minh người thật/checkpoint → thông báo và chờ bạn xác minh xong rồi tiếp tục; không in mật khẩu/2FA/notes |
 
