@@ -2,7 +2,7 @@
 
 > File quy trình của skill `mate-auto` — agent phải nạp [../SKILL.md](../SKILL.md) trước (checklist MCP/MateLogin, quy tắc bảo mật, proxy trước khi mở, cách chờ trong Code Mode).
 
-Tự động: nhận yêu cầu → **AI tự chọn chủ đề (nếu thiếu) + tự viết caption ngắn như người thật** + **AI tự tạo ảnh bằng API ArgoLink (Seedream 5.5)** khớp với caption → mở profile → kiểm tra proxy → **kiểm tra avatar/ảnh bìa, nếu thiếu thì tự thay** (avatar: `thispersondoesnotexist.com/random-person.jpeg`, bìa: `picsum.photos/851/315`) → đăng bài (chữ + ảnh) lên tường của chính profile đó → xác nhận bài đã đăng → báo cáo → tự tắt profile (trừ checkpoint/lỗi thì giữ mở).
+Tự động: nhận yêu cầu → **AI tự chọn chủ đề (nếu thiếu) + tự viết caption ngắn như người thật** + **AI tự tạo ảnh bằng API ArgoLink (Seedream 5.5)** khớp với caption → mở profile → kiểm tra proxy → **kiểm tra avatar/ảnh bìa, nếu thiếu thì tự thay** (avatar: `thispersondoesnotexist.com/random-person.jpeg`, bìa: `picsum.photos/851/315`) → đăng bài (chữ + ảnh) lên tường của chính profile đó → xác nhận bài đã đăng → báo cáo → tự tắt profile (trừ checkpoint/lỗi thì giữ mở) → tự xoá mọi file tạm trên máy (kể cả khi dừng do lỗi/checkpoint) để đỡ nặng máy.
 
 ## 1. Input
 
@@ -65,12 +65,12 @@ Thiếu `profile` → hỏi lại ngắn gọn (có thể mở form `question`).
      { "model": "seedream-5.5", "prompt": "<prompt tiếng Anh>", "aspect_ratio": "1:1", "resolution": "1k", "n": 1, "response_format": "b64_json" }
      ```
    - `aspect_ratio` theo `ratio`; `resolution` `1k` (≈ $0.01/ảnh, tiết kiệm); chờ tối đa ~600 giây (ảnh thường trả sau ~20 giây). Có thể dùng `execute` với `fetch` không giới hạn thời gian hoặc shell `curl --max-time 600`.
-5. **Nhận & lưu ảnh:** kết quả `data[0].b64_json` → giải mã base64 thành file PNG, lưu vào thư mục media của skill hoặc `~/.config/opencode/mate-auto-media/<thời-gian>-<profile>.png` (giữ file gốc để đối chiếu & báo cáo). Nếu response trả `data[0].url` thì tải về file.
+5. **Nhận & lưu ảnh:** kết quả `data[0].b64_json` → giải mã base64 thành file PNG tạm, lưu vào thư mục media của skill hoặc `~/.config/opencode/mate-auto-media/<thời-gian>-<profile>.png` (file tạm — sẽ xoá khi dọn cuối lần chạy). Nếu response trả `data[0].url` thì tải về file tạm.
 5b. **Bắt buộc — strip metadata (C2PA) thành bản ảnh sạch trước khi upload (tránh Facebook tự khóa nhãn AI):**
    - Ảnh PNG từ ArgoLink Seedream 5.5 thường chứa chunk **C2PA (`caBX`, ~100 KB)** và `tEXt`; khi upload, Facebook đọc metadata này và tự động chuyển nhãn AI thành **“Nhãn AI đang bật”** (công tắc “Thêm nhãn AI” trong hộp “Gắn nhãn nội dung” bị khóa `disabled`, không tắt được), đồng thời reset đối tượng về **“Bạn bè”** và xóa caption. Vì vậy **luôn tạo bản sao sạch metadata** (giữ nguyên pixel, PNG lossless) từ file ArgoLink gốc rồi upload bản sạch:
      - Windows PowerShell (System.Drawing): `Add-Type -AssemblyName System.Drawing; $img=[System.Drawing.Image]::FromFile($src); $img.Save($dst,[System.Drawing.Imaging.ImageFormat]::Png); $img.Dispose()`
      - Pillow: `Image.open(src).save(dst, "PNG")`; ImageMagick: `magick "$src" -strip "$dst"`.
-   - Giữ file gốc trong `mate-auto-media` để báo cáo; copy bản sạch sang `%APPDATA%\matelogin\mcp-uploads\` (hoặc dùng `content_base64` nếu ≤10 MB) để `upload_file`. Kiểm tra bản sạch: magic `89 50 4E 47`, cùng kích thước ảnh, **không còn chunk `caBX`/`tEXt`** (duyệt chunk PNG hoặc tìm chuỗi `caBX`).
+   - Giữ file gốc tạm thời trong `mate-auto-media` đến khi xác nhận bài đăng; copy bản sạch sang `%APPDATA%\matelogin\mcp-uploads\` (file tạm) hoặc dùng `content_base64` nếu ≤10 MB để `upload_file`. Kiểm tra bản sạch: magic `89 50 4E 47`, cùng kích thước ảnh, **không còn chunk `caBX`/`tEXt`** (duyệt chunk PNG hoặc tìm chuỗi `caBX`). Cả file gốc lẫn bản sạch/copy tạm đều được xoá khi dọn cuối lần chạy.
    - Với `image: path/URL` do người dùng cung cấp: upload bình thường; chỉ khi Facebook tự bật khóa nhãn AI mới tạo bản sao strip metadata tương tự rồi upload lại.
 6. **Lỗi API:** `401/403` key sai/hết hạn/không đủ quyền → báo lỗi, không đăng bài; `5xx`/timeout → thử lại **tối đa 1 lần**; vẫn lỗi → báo lỗi (không in key), không đăng bài.
 7. **Kiểm tra ảnh:** xem lại ảnh (vision/read) đảm bảo không có chữ méo, không phản cảm, khớp chủ đề/caption; nếu lạc đề rõ rệt → sửa prompt và tạo lại **1 lần**; vẫn không đạt → báo người dùng.
@@ -93,7 +93,7 @@ Với từng profile (nếu nhiều profile: xử lý lần lượt từng profi
    - **Nếu thiếu ảnh bìa:**
      1. Tải ảnh bìa: `curl -L -A "Mozilla/5.0" -o "<media>/cover-<ts>.jpg" "https://picsum.photos/851/315"` (JPEG 851×315; kiểm tra magic `FF D8`; thử lại tối đa 2 lần).
      2. Trên trang cá nhân: bấm **Add cover photo / Thêm ảnh bìa / Ajouter une photo de couverture** → nếu có bước chọn “Upload photo / Tải ảnh lên / Importer une photo” thì bấm → `upload_file` ảnh cover (selector `input[type=file]`) → chờ preview → bấm **Save / Lưu / Enregistrer** (chấp nhận crop mặc định); chờ 3–6 giây, xác nhận không còn nút “Add cover photo”.
-   - Lưu các file avatar/bìa vào thư mục media (`~/.config/opencode/mate-auto-media/` hoặc thư mục media của skill). **Lỗi upload/không đổi được:** ghi rõ lỗi vào báo cáo; nếu gặp checkpoint/xác minh → dừng, giữ profile mở, báo (không cố lách). Lỗi avatar/bìa **không chặn** việc đăng bài (tiếp tục nếu profile bình thường) nhưng phải ghi chú trong báo cáo.
+   - Lưu tạm các file avatar/bìa vào thư mục media (`~/.config/opencode/mate-auto-media/` hoặc thư mục media của skill) để upload — **sẽ xoá khi dọn file tạm cuối lần chạy**. **Lỗi upload/không đổi được:** ghi rõ lỗi vào báo cáo; nếu gặp checkpoint/xác minh → dừng, giữ profile mở, báo (không cố lách). Lỗi avatar/bìa **không chặn** việc đăng bài (tiếp tục nếu profile bình thường) nhưng phải ghi chú trong báo cáo.
 4. **Mở hộp soạn bài trên trang chủ:** `visit_url({id, url:"https://www.facebook.com/"})`; tìm ô/placeholder **“Bạn đang nghĩ gì?”** / **“What's on your mind?”** / **“Quoi de neuf ?”** / **“Créer une publication”** (qua `find`/`snapshot`) rồi `act` click để mở dialog soạn bài (nếu cần bấm nút “Tạo bài viết”/“Create post”/“Créer une publication”). Chờ ~1–2 giây. Nếu Facebook hiện các bước “Xem lại đối tượng/Cập nhật cài đặt” → bấm “Tiếp tục” rồi “Lưu” (giữ mặc định) để vào được dialog soạn bài.
 4b. **Bắt buộc trước khi đăng — chế độ Công khai + TẮT nhãn AI:**
    - **Đặt chế độ Công khai (Public) cho bài:** trong dialog, bấm nút đối tượng hiện tại cạnh tên profile (thường là **“Bạn bè”/“Friends”/“Ami(e)s”**) → chọn **“Công khai”/“Public”** → xác nhận nút đối tượng hiển thị **Công khai/Public**. Không để Bạn bè/Bạn thân/Chỉ mình tôi.
@@ -110,14 +110,19 @@ Với từng profile (nếu nhiều profile: xử lý lần lượt từng profi
 9. **Xác nhận bài đã đăng:** vào trang cá nhân của profile (`visit_url({id, url:"https://www.facebook.com/me"})` hoặc URL profile), chờ tải, tìm đoạn đầu caption vừa đăng trong bài mới nhất (hoặc `grep` text) → xác nhận thành công. Kiểm tra thêm: bài hiển thị **Công khai/Public** (chữ “Đã chia sẻ với Công khai” hoặc biểu tượng quả địa cầu cạnh giờ đăng, không có “Bạn bè”/“Friends”) và **không có nhãn “Nội dung AI”/“AI info”/“AI-generated”**; nếu Facebook vẫn tự gắn nhãn AI dù đã tắt trong dialog (kể cả sau khi đã strip metadata) → ghi rõ trong báo cáo là “Facebook tự gắn nhãn AI ngoài ý muốn”. Nếu không thấy bài sau khi chờ/tải lại 1 lần → báo “chưa xác nhận được bài đăng”, giữ profile mở để người dùng kiểm tra.
 10. Chỉ đăng đúng 1 bài cho mỗi profile; không like/comment/share bài khác.
 11. **Kết thúc:** thành công → `stop_profile({id})` (xác nhận `stopped`). Gặp checkpoint/xác minh hoặc lỗi không xác nhận được → **không stop**, giữ profile mở + báo người dùng.
+12. **Dọn file tạm trên máy người dùng (BẮT BUỘC — làm ngay khi không còn cần dùng, trước khi gửi báo cáo cuối; cả khi thành công lẫn khi dừng do lỗi/checkpoint):**
+   - Xoá mọi file tạm do lần chạy này tạo: ảnh ArgoLink gốc, bản sạch metadata, file txt caption, bản copy trong `%APPDATA%\matelogin\mcp-uploads\` (chỉ file của lần chạy này), file avatar/cover đã tải về trong `~/.config/opencode/mate-auto-media/`, ảnh tải từ URL nếu có.
+   - Nếu `image: <path>` là file gốc người dùng cung cấp → **không xoá file gốc**; chỉ xoá bản copy tạm (nếu đã tạo). Không xoá file không liên quan.
+   - Xoá thư mục rỗng `mate-auto-media` nếu không còn file; kiểm tra lại không còn sót file tạm của lần chạy; ghi ngắn “đã dọn file tạm” trong báo cáo.
 
 ## 5. Báo cáo
 
 Bảng theo profile:
 
-| Profile (tên + id) | Avatar / ảnh bìa (đã có hay đã thay + file/URL) | Chủ đề + caption đã đăng (trích ngắn) | Ảnh bài viết (file + nguồn/prompt, ratio) | Chế độ đăng (Công khai) & nhãn AI (tắt/chưa thấy/tự gắn) | Kết quả đăng | Ghi chú/lỗi |
+| Profile (tên + id) | Avatar / ảnh bìa (đã có hay đã thay + nguồn/URL) | Chủ đề + caption đã đăng (trích ngắn) | Ảnh bài viết (nguồn/prompt, ratio — file tạm đã xoá) | Chế độ đăng (Công khai) & nhãn AI (tắt/chưa thấy/tự gắn) | Kết quả đăng | Ghi chú/lỗi |
 |---|---|---|---|---|---|---|
 
-- Kèm thời gian, chi phí ước tính nếu có (ArgoLink ~$0.01/ảnh 1k), file ảnh gốc + file sạch metadata đã upload (nếu khác), trạng thái cuối (đã tự tắt hay đang giữ mở).
+- Kèm thời gian, chi phí ước tính nếu có (ArgoLink ~$0.01/ảnh 1k), trạng thái cuối (đã tự tắt hay đang giữ mở).
 - Ghi chú rõ nếu phải strip C2PA/metadata khỏi ảnh ArgoLink để giữ nhãn AI ở trạng thái tắt; nếu Facebook vẫn tự gắn nhãn thì báo “tự gắn ngoài ý muốn”.
+- **Xác nhận đã xoá/dọn toàn bộ file tạm** (ảnh AI gốc + bản sạch, txt caption, bản copy `mcp-uploads`, avatar/cover tải về) sau khi xong; không còn sót file nào trên máy.
 - **Không in** API key (`keyimage`/`keyproxy`), mật khẩu/2FA/notes.
