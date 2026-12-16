@@ -1,0 +1,56 @@
+# Skill Matelogin (`mate-auto`)
+
+Skill OpenCode điều khiển **MateLogin** (trình duyệt anti-detect) qua MCP `matelogin-mcp`, kèm các slash command tự động hoá Facebook.
+
+## Yêu cầu
+
+- [OpenCode](https://opencode.ai) (đã cài).
+- [MateLogin](https://matelogin.com/tai-xuong) đã cài, đăng nhập app, tải engine trình duyệt và **đang mở**.
+- Tuỳ chọn (cho tính năng CloudSale như `proxy: auto`, tự đổi IP gốc khi proxy die, tắt autoRenew khi xoá profile): API key CloudSale — tự đặt bằng `/setting keyproxy: <API_KEY>`.
+
+## Cài đặt (1 thư mục duy nhất)
+
+1. Copy thư mục `mate-auto` vào:
+   - Global: `~/.config/opencode/skills/mate-auto` (Windows: `%USERPROFILE%\.config\opencode\skills\mate-auto`), hoặc
+   - Project: `.opencode/skills/mate-auto`.
+2. Mở cuộc trò chuyện mới trong OpenCode và nhắn: **“áp dụng skill mate-auto”** (hoặc `@mate-auto`).
+3. Agent tự chạy bootstrap trong `SKILL.md`:
+   - Copy 6 slash command wrappers từ `install/commands/` → `~/.config/opencode/commands/`.
+   - Tự thêm MCP `matelogin-mcp` vào `~/.config/opencode/opencode.json` nếu chưa có (giữ nguyên các server khác).
+   - Kiểm tra `config/settings.json` (`keyproxy`) — nếu chưa có sẽ hỏi bạn muốn nhập API key CloudSale ngay không (không bắt buộc).
+4. Xong. Có thể gọi `/setting`, `/create-profile-fb`, `/del-profile`, `/fbauto-day1`, `/fbauto-day2`, `/fbauto-full`.
+
+> Không cần tự copy thư mục `commands` hay sửa `opencode.json` bằng tay — bootstrap làm hết.
+
+## API key CloudSale
+
+- Đặt/cập nhật: `/setting keyproxy: <API_KEY>` (xem trạng thái, không cần input: `/setting`).
+- Key được lưu tại `config/settings.json` trong thư mục skill (đã nằm trong `.gitignore`, **không commit lên git**).
+- Không có key vẫn dùng mọi tính năng khác; chỉ các tính năng CloudSale sẽ báo cần `/setting keyproxy: ...`.
+
+## Slash commands
+
+| Lệnh | Chức năng |
+|---|---|
+| `/setting keyproxy: <API_KEY>` | Lưu/đổi API key CloudSale (hoặc xem trạng thái) |
+| `/create-profile-fb` | Tạo profile từ input `fb: user\|pass\|2FA\|email\|pass_email\|recovery_mail` + `proxy: ...`/`no proxy`/`auto` (auto: mua proxy IPv4 Giá Rẻ ưu tiên Viettel Dân Cư, 1 ngày, HTTP, autoRenew=true), ghi notes, đăng nhập Facebook + 2FA, đổi tên profile theo tên thật |
+| `/del-profile` | Xoá profile (vào thùng rác) theo tên/id/Facebook id (nhiều profile ngăn cách bởi dấu phẩy), tự tắt `autoRenew` proxy CloudSale tương ứng |
+| `/fbauto-day1` | Nuôi Facebook Day 1: F5 + Home, lướt feed chỉ cuộn xuống, chu kỳ ngẫu nhiên 2–4 phút 30 giây, xem 0–2 bài ảnh/video, like 0–2 lần; chạy song song tối đa 3 luồng khi input có dấu phẩy |
+| `/fbauto-day2` | Nuôi Facebook Day 2: chu kỳ 5–8 phút, 65% feed / 35% Reels (`facebook.com/reel/?s=tab`, mỗi reel 5–30 giây, chuyển reel bằng nút icon mũi tên xuống), 3–5 bài ảnh/video, like feed 2–3 + reel 1–3 |
+| `/fbauto-full` | Nuôi Facebook Full: chu kỳ 8–15 phút, 65% feed / 35% Reels, từ 7 bài ảnh/video, like 5–10 lần, vào `facebook.com/groups/discover` tham gia 0–2 nhóm (gặp bảng câu hỏi thì tắt, không trả lời) |
+
+Mọi slash đều kiểm tra proxy trước khi mở profile (3 lần die → gọi CloudSale `check-replace-ip` đổi IP gốc miễn phí, proxy giữ nguyên), xử lý tab treo logo (đóng tab cũ + mở tab mới tối đa 3 lần), và tự tắt profile khi xong (giữ profile mở nếu gặp checkpoint/xác minh để người dùng kiểm tra).
+
+## Cập nhật
+
+```sh
+cd ~/.config/opencode/skills/mate-auto
+git pull
+```
+
+Sau khi pull, nhắn again “áp dụng skill mate-auto” để bootstrap cập nhật lại slash commands (nếu có thay đổi).
+
+## Bảo mật
+
+- Không commit/chia sẻ `config/settings.json` (chứa API key CloudSale).
+- Skill không bao giờ in mật khẩu, mã 2FA, cookie, notes hay API key ra câu trả lời.

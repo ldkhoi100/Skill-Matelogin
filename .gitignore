@@ -1,0 +1,7 @@
+# Local secret — mỗi người tự đặt API key bằng /setting keyproxy: <API_KEY>
+config/settings.json
+
+# OS / logs
+.DS_Store
+Thumbs.db
+*.log
