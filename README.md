@@ -15,10 +15,10 @@ Skill OpenCode điều khiển **MateLogin** (trình duyệt anti-detect) qua MC
    - Project: `.opencode/skills/mate-auto`.
 2. Mở cuộc trò chuyện mới trong OpenCode và nhắn: **“áp dụng skill mate-auto”** (hoặc `@mate-auto`).
 3. Agent tự chạy bootstrap trong `SKILL.md`:
-   - Copy 7 slash command wrappers từ `install/commands/` → `~/.config/opencode/commands/`.
+   - Copy 8 slash command wrappers từ `install/commands/` → `~/.config/opencode/commands/`.
    - Tự thêm MCP `matelogin-mcp` vào `~/.config/opencode/opencode.json` nếu chưa có (giữ nguyên các server khác).
    - Kiểm tra `config/settings.json` (`keyproxy`) — nếu chưa có sẽ hỏi bạn muốn nhập API key CloudSale ngay không (không bắt buộc).
-4. Xong. Có thể gọi `/setting`, `/create-profile-fb`, `/del-profile`, `/open-profile`, `/fbauto-day1`, `/fbauto-day2`, `/fbauto-full`.
+4. Xong. Có thể gọi `/help` để xem hướng dẫn dạng bảng, hoặc gọi `/setting`, `/create-profile-fb`, `/del-profile`, `/open-profile`, `/fbauto-day1`, `/fbauto-day2`, `/fbauto-full`.
 
 > Không cần tự copy thư mục `commands` hay sửa `opencode.json` bằng tay — bootstrap làm hết.
 
@@ -34,6 +34,7 @@ Skill OpenCode điều khiển **MateLogin** (trình duyệt anti-detect) qua MC
 
 | Lệnh | Chức năng |
 |---|---|
+| `/help` | Hướng dẫn sử dụng trực quan dạng bảng (bảng lệnh, input, so sánh day1/day2/full, ví dụ, lưu ý); `/help <tên-lệnh>` để xem chi tiết một lệnh |
 | `/setting keyproxy: <API_KEY>` | Lưu/đổi API key CloudSale (hoặc xem trạng thái) |
 | `/create-profile-fb` | Tạo profile từ input `fb: user\|pass\|2FA\|email\|pass_email\|recovery_mail` + `proxy: ...`/`no proxy`/`auto` (auto: mua proxy IPv4 Giá Rẻ ưu tiên Viettel Dân Cư, 1 ngày, HTTP, autoRenew=true), ghi notes, đăng nhập Facebook + 2FA, đổi tên profile theo tên thật |
 | `/del-profile` | Xoá profile (vào thùng rác) theo tên/id/Facebook id (nhiều profile ngăn cách bởi dấu phẩy), tự tắt `autoRenew` proxy CloudSale tương ứng |
