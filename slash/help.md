@@ -24,7 +24,7 @@
 | Lệnh | Làm gì | Input |
 |---|---|---|
 | `/help` | Xem hướng dẫn này (dạng bảng) | Không cần (có thể `/help <tên-lệnh>`) |
-| `/setting` | Đặt/cập nhật API key CloudSale (`keyproxy`) hoặc xem trạng thái | Nhập vào **ô trả lời OpenCode** khi được hỏi: `keyproxy: <API_KEY>`; nhiều mục cách nhau `;`/xuống dòng; để trống = xem trạng thái |
+| `/setting` | Đặt/cập nhật API key CloudSale (`keyproxy`) hoặc xem trạng thái | Form nhiều ô của OpenCode khi được hỏi — hiện tại **1 ô `keyproxy`**: dán `<API_KEY>`, để trống = giữ nguyên/xem trạng thái |
 | `/open-profile` | Chỉ kiểm tra proxy rồi mở profile | Tên/id profile hoặc Facebook id (nhiều profile cách nhau dấu phẩy) |
 | `/create-profile-fb` | Tạo profile + proxy + ghi notes + đăng nhập Facebook (2FA) + đổi tên theo tên thật | `fb: ...` + `proxy: ...` (hoặc `no proxy` / `auto`), nhiều mục đánh số `1.`, `2.`… |
 | `/del-profile` | Xoá profile (vào thùng rác) + tự tắt autoRenew proxy CloudSale | Tên/id profile hoặc Facebook id (nhiều profile cách nhau dấu phẩy) |
@@ -96,8 +96,8 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 | Mục | Nội dung |
 |---|---|
 | Mục đích | Lưu cấu hình skill (API key CloudSale `keyproxy`), hoặc xem trạng thái |
-| Input | Nhập trong ô trả lời OpenCode: `keyproxy: <API_KEY>`; nhiều mục: `keyproxy: <API_KEY>; key2: value2` (cách nhau `;` hoặc xuống dòng) |
-| Để trống | Chỉ xem trạng thái: `keyproxy` đã đặt chưa (che dạng `2a90…3bb4`), tên khoá khác |
+| Input | Form nhiều ô của OpenCode (`question`): hiện tại **1 ô `keyproxy`** — dán `<API_KEY>` vào ô đó (sau này thêm ô cho khoá khác); vẫn hỗ trợ truyền nhanh `khoá: giá trị` sau `/setting` |
+| Để trống | Ô để trống/chọn “Để trống — giữ nguyên” → giữ key cũ; tất cả ô trống/hủy → chỉ xem trạng thái: `keyproxy` đã đặt chưa (che dạng `2a90…3bb4`), tên khoá khác |
 | Kết quả | Báo đã lưu (key che) + kiểm tra; không in key |
 
 #### `/open-profile`

@@ -24,9 +24,9 @@ Skill OpenCode điều khiển **MateLogin** (trình duyệt anti-detect) qua MC
 
 ## API key CloudSale
 
-- Đặt/cập nhật: gọi `/setting` → agent **mở ô input (form `question`) của OpenCode** để bạn nhập dữ liệu cấu hình vào đó (không cần gõ key vào chat).
-- Trong ô input nhập `keyproxy: <API_KEY>` (API key CloudSale). Nhiều input (cho sau này): nhập nhiều mục `khoá: giá trị` cách nhau bởi `;` hoặc xuống dòng, ví dụ `keyproxy: <API_KEY>; key2: value2` — các khoá lạ được lưu vào `config/settings.json` để dùng cho tính năng sau.
-- Có thể **để trống ô input** khi gọi `/setting` → chỉ xem trạng thái cấu hình hiện tại (`keyproxy` được che dạng `2a90…3bb4`).
+- Đặt/cập nhật: gọi `/setting` → agent **mở form nhiều ô (`question`) của OpenCode** để bạn nhập dữ liệu cấu hình vào từng ô (không cần gõ key vào chat). **Hiện tại form có 1 ô: `keyproxy`** — dán API key CloudSale vào ô đó; sau này sẽ có thêm các ô cho khoá cấu hình khác (thêm phần tử vào mảng `questions`, giá trị lưu theo tên khoá trong `config/settings.json`).
+- Mỗi ô có thể **để trống / chọn “Để trống — giữ nguyên”** → giữ nguyên giá trị cũ của khoá đó; nếu tất cả ô để trống hoặc bấm Hủy → chỉ xem trạng thái cấu hình hiện tại (`keyproxy` được che dạng `2a90…3bb4`).
+- Vẫn có thể truyền nhanh `khoá: giá trị` sau `/setting` (nhiều mục cách `;`/xuống dòng), ví dụ `/setting keyproxy: <API_KEY>; key2: value2`.
 - Key được lưu tại `config/settings.json` trong thư mục skill (đã nằm trong `.gitignore`, **không commit lên git**); agent không in toàn bộ key/giá trị.
 - Không có key vẫn dùng mọi tính năng khác; chỉ các tính năng CloudSale sẽ báo cần `/setting`.
 

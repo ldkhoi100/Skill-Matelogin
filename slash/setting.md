@@ -1,39 +1,41 @@
-# /setting — Cấu hình skill mate-auto (keyproxy)
+# /setting — Cấu hình skill mate-auto (form nhiều ô)
 
 > File quy trình của skill `mate-auto` — agent phải nạp [../SKILL.md](../SKILL.md) trước.
 
 Lưu/đọc cấu hình của skill `mate-auto` trong file cố định **`config/settings.json` nằm trong thư mục skill** (cùng cấp `SKILL.md`; Windows: `%USERPROFILE%\.config\opencode\skills\mate-auto\config\settings.json`). File này đi kèm khi copy nguyên thư mục skill nên dùng được ngay trên máy mới; **không chia sẻ công khai vì chứa API key**.
 
-## Cách lấy input: mở ô input của OpenCode (không nhập key vào chat)
+## Mở form nhập nhiều ô bằng OpenCode (không nhập key vào chat)
 
-Khi người dùng gọi `/setting`:
+Khi người dùng gọi `/setting` (không có tham số): **không hỏi key trong chat, không yêu cầu gõ vào composer.** Agent gọi công cụ **`question`** của OpenCode với **một form nhiều ô** — mảng `questions` gồm một phần tử cho mỗi ô cấu hình (mỗi ô có `header` = tên khoá, `question` = mô tả ngắn + gợi ý để trống, `options` gồm lựa chọn “Để trống — giữ nguyên” / “Hủy”; người dùng luôn có ô trả lời tự do để dán giá trị).
 
-1. **Không hỏi key trong chat và không yêu cầu họ gõ key vào composer.** Agent gọi công cụ **`question`** của OpenCode để mở **form/ô input tương tác** ngay trong OpenCode cho người dùng nhập dữ liệu cấu hình (ô trả lời tự do — free-form answer).
-   - Nội dung câu hỏi trong form: yêu cầu nhập cấu hình dạng `khoá: giá trị` (hiện hỗ trợ `keyproxy: <API_KEY>` — API key CloudSale). Nếu có nhiều mục thì nhập nhiều dòng hoặc cách nhau bởi `;` (cho các tính năng sau này), ví dụ: `keyproxy: <API_KEY>; key2: value2`.
-   - Gợi ý rõ: **có thể để trống ô input** (hoặc bỏ qua) nếu chỉ muốn xem trạng thái hiện tại. Có thể kèm lựa chọn “Để trống — xem trạng thái” / “Hủy”; người dùng vẫn luôn có thể gõ câu trả lời tự do trong ô input.
-2. **Nếu người dùng đã truyền sẵn tham số sau `/setting`** (vd `/setting keyproxy: ...`): dùng luôn phần đó làm dữ liệu đầu vào (không cần mở form lại), nhưng **không in lại giá trị**.
-3. **Nếu `question` bị hủy/không có câu trả lời, hoặc câu trả lời rỗng** → coi như không có input → chỉ xem trạng thái (bước 5).
+### Các ô hiện tại của form (FIELDS)
 
-## Xử lý dữ liệu người dùng nhập
+| Ô (header) | Khoá lưu trong `config/settings.json` | Mô tả / kiểu giá trị | Ghi chú |
+|---|---|---|---|
+| `keyproxy` | `keyproxy` | API key CloudSale — chuỗi hex, không khoảng trắng | Dùng cho `proxy: auto`, `check-replace-ip`, tắt autoRenew của `/del-profile`; có thể để trống nếu không đổi |
 
-1. **Parse nhiều mục `khoá: giá trị`:**
-   - Tách input theo xuống dòng và dấu `;`; bỏ mục rỗng. Mỗi mục tách tại dấu `:` đầu tiên → `key` (trim, lower-case) và `value` (trim).
-   - Khoá hiện có: **`keyproxy`** — API key CloudSale (chuỗi hex, không khoảng trắng). Nếu value rỗng → báo “keyproxy rỗng — giữ key cũ”, không ghi đè.
-   - Các khoá khác (nếu có) → **vẫn lưu vào `config/settings.json`** dạng chuỗi `key: value` để dùng cho tính năng sau này, không báo lỗi.
-2. **Ghi `config/settings.json`:**
-   - Đọc JSON hiện có nếu tồn tại (object; chưa có coi như `{}`), cập nhật các khoá vừa parse, **giữ nguyên khoá khác**, ghi lại UTF-8 hợp lệ.
-   - Không ghi key ra file khác, không tạo file tạm, không in toàn bộ key/giá trị trong câu trả lời.
-3. **Báo cáo ngắn gọn:** đã lưu `keyproxy` (dạng che: 4 ký tự đầu + `…` + 4 ký tự cuối, vd `2a90…3bb4`); các khoá khác chỉ báo tên khoá đã lưu (không in giá trị). **Không in toàn bộ API key/giá trị khoá.**
+**Hiện tại form chỉ có 1 ô: `keyproxy`.** Kiến trúc cho phép thêm ô mới sau này: khi cần thêm cấu hình (vd `key2`, `key3`…), chỉ cần **thêm một phần tử nữa vào mảng `questions`** với `header` = tên khoá mới, mô tả ngắn, lựa chọn “Để trống — giữ nguyên” / “Hủy”; giá trị người dùng nhập sẽ được lưu vào `config/settings.json` đúng theo tên khoá đó (không cần sửa luồng xử lý).
 
-## Không có input → xem trạng thái
+### Cách gọi form (ví dụ 1 ô hiện tại)
 
-- Đọc `config/settings.json`, báo `keyproxy` đã đặt (dạng che) hay chưa; liệt kê tên các khoá cấu hình khác đang có (không in giá trị).
-- Chưa có `keyproxy` → nhắc gọi `/setting` rồi nhập `keyproxy: <API_KEY>` vào ô input của OpenCode.
+- Gọi `question({ questions: [ { header: "keyproxy", question: "Nhập keyproxy (API key CloudSale) — dán vào ô trả lời; để trống nếu không đổi.", options: [ { label: "Để trống — giữ nguyên", description: "Không thay đổi keyproxy hiện tại" }, { label: "Hủy", description: "Đóng form, không thay đổi gì" } ], multiple: false } ] })`.
+- Khi thêm ô mới: thêm phần tử tương ứng vào cùng mảng `questions` (form sẽ hiển thị nhiều ô).
+
+## Xử lý câu trả lời của form
+
+1. `question` trả về câu trả lời cho từng ô. Với **từng ô**:
+   - Trim giá trị. Nếu **rỗng**, hoặc người dùng chọn “Để trống — giữ nguyên” → **bỏ qua ô đó, giữ nguyên giá trị cũ** (không ghi đè).
+   - Với ô `keyproxy`: giá trị hợp lệ là chuỗi hex không khoảng trắng (nếu người dùng dán kèm `keyproxy: ...` thì tách lấy phần sau dấu `:`); cập nhật `settings.keyproxy = value`.
+   - Với ô của khoá khác (thêm sau này): lưu `settings[key] = value` (chuỗi, đã trim).
+2. **Ghi `config/settings.json`:** đọc JSON hiện có nếu tồn tại (object; chưa có coi như `{}`), cập nhật các khoá có giá trị mới, **giữ nguyên khoá khác**, ghi lại UTF-8 hợp lệ. Không tạo file tạm, không ghi key ra nơi khác.
+3. **Báo cáo ngắn gọn:** `keyproxy` → “đã lưu” + dạng che (4 ký tự đầu + `…` + 4 ký tự cuối, vd `2a90…3bb4`) hoặc “giữ nguyên/để trống”; các khoá khác chỉ báo tên khoá đã lưu (không in giá trị). **Không bao giờ in toàn bộ API key/giá trị.**
+
+## Trường hợp khác
+
+- **Hủy form / form bị đóng / không có câu trả lời**, hoặc **tất cả các ô đều để trống** → coi như không có input → chỉ xem trạng thái: đọc `config/settings.json`, báo `keyproxy` đã đặt (dạng che) hay chưa, liệt kê tên các khoá cấu hình khác đang có (không in giá trị); chưa có `keyproxy` thì nhắc gọi `/setting` và nhập vào ô `keyproxy`.
+- **Người dùng truyền sẵn tham số sau `/setting`** (vd `/setting keyproxy: ...`, hoặc nhiều mục `khoá: giá trị` cách nhau `;`/xuống dòng): dùng luôn làm dữ liệu đầu vào, map từng mục vào đúng ô/khoá tương ứng (không cần mở form lại), vẫn không in giá trị.
+- **Giá trị không hợp lệ** (vd `keyproxy` rỗng/chứa khoảng trắng): báo ngắn gọn và giữ key cũ; có thể mời gọi `/setting` lại để mở form nhập lại.
 - Nhắc rằng nếu chưa có `keyproxy` thì `proxy: auto` trong `/create-profile-fb`, `check-replace-ip` và tắt autoRenew của `/del-profile` sẽ không dùng được; các chức năng khác không bắt buộc phải có keyproxy.
-
-## Input không có dấu `:` hợp lệ
-
-- Hướng dẫn cú pháp `keyproxy: <API_KEY>` (nhiều mục thì cách nhau `;` hoặc xuống dòng); có thể gọi `/setting` lại để mở ô input nhập lại.
 
 ## Liên hệ
 
