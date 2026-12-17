@@ -2,7 +2,7 @@
 
 > File quy trình của skill `mate-auto` — agent phải nạp [../SKILL.md](../SKILL.md) trước (checklist MCP/MateLogin, cách gọi tool, quy tắc bảo mật, cách chờ trong Code Mode).
 
-Tạo profile MateLogin cho Facebook theo quy trình tự động: kiểm tra proxy → tạo profile → lưu notes → đăng nhập Facebook (user/pass/2FA) → lấy tên thật → đổi tên profile → kiểm tra/chuẩn hoá ngôn ngữ Facebook (nếu không phải tiếng Anh hay tiếng Việt thì đổi về tiếng Việt nếu tên via là tiếng Việt, hoặc English (US) nếu tên via không phải tiếng Việt). Hỗ trợ nhiều profile trong một lần chạy.
+Tạo profile MateLogin cho Facebook theo quy trình tự động: kiểm tra proxy → tạo profile **màn hình 1920x1080** → lưu notes → đăng nhập Facebook (user/pass/2FA; nếu form đăng nhập lỗi giao diện thì chờ 5 giây rồi reload, tối đa 3 lần) → lấy tên thật → đổi tên profile → kiểm tra/chuẩn hoá ngôn ngữ Facebook (nếu không phải tiếng Anh hay tiếng Việt thì đổi về tiếng Việt nếu tên via là tiếng Việt, hoặc English (US) nếu tên via không phải tiếng Việt). Hỗ trợ nhiều profile trong một lần chạy.
 
 Tuân thủ các nguyên tắc chung trong [../SKILL.md](../SKILL.md) (không in mật khẩu/2FA/secret/cookie, bỏ lớp bọc untrusted content, MateLogin phải đang mở, `setTimeout` không tồn tại trong Code Mode — chờ bằng shell `Start-Sleep -Seconds N`).
 
@@ -55,7 +55,7 @@ Chỉ dùng khi người dùng đã đồng ý cho mua thật (khi đang test/ch
    - Thành công: JSON dạng `{ "success": true, "data": { "item": { "orderCode": "...", "orderCodes": ["..."], "total": 300, "proxies": [ { "orderCode": "...", "proxyId": "...", "countryCode": "VN", "countryName": "Vietnam", "ip": "...", "port": 12345, "username": "...", "password": "...", "expiresAt": "..." } ] } } }`.
    - Lỗi (HTTP 400 “Số dư không đủ…”, 401 key sai, mạng…): đọc `message` trả về, báo nguyên nhân cho mục đó, **không tạo profile**, bỏ qua mục này.
 5. **Dùng proxy vừa mua:** lấy phần tử đầu `data.item.proxies[0]` → `{kind:"http", host: ip, port: port, user: username, pass: password}`; lưu lại `orderCode`, `proxyId`, `expiresAt`, `total`, tên gói để báo cáo.
-6. **Kiểm tra sống/chết & tạo profile:** chạy tiếp **Bước A** (add_proxies + check_proxies tối đa 3 lần; nếu cả 3 lần chết → gọi `POST /api/client/proxy/orders/check-replace-ip` với `{orderId, proxyId}` của đơn vừa mua để đổi IP gốc miễn phí, chờ rồi kiểm tra lại; vẫn chết → báo *“Proxy auto mua về bị chết sau khi đổi IP gốc — không tạo profile”*, không tự mua đơn mới) → nếu sống thì **Bước B** `create_profile({name: user, proxy: {kind, host, port, user, pass}})` → notes → launch → đăng nhập… như bình thường.
+6. **Kiểm tra sống/chết & tạo profile:** chạy tiếp **Bước A** (add_proxies + check_proxies tối đa 3 lần; nếu cả 3 lần chết → gọi `POST /api/client/proxy/orders/check-replace-ip` với `{orderId, proxyId}` của đơn vừa mua để đổi IP gốc miễn phí, chờ rồi kiểm tra lại; vẫn chết → báo *“Proxy auto mua về bị chết sau khi đổi IP gốc — không tạo profile”*, không tự mua đơn mới) → nếu sống thì **Bước B** `create_profile({name: user, proxy: {kind, host, port, user, pass}, fingerprint: {screen:"1920x1080"}})` → notes → launch → đăng nhập… như bình thường.
 7. **Báo cáo:** ghi rõ nguồn proxy “CloudSale auto”: gói đã mua (planId + tên), `orderCode`, `proxyId`, giá (`total`), `expiresAt`, sống/chết; **không in password proxy** (chỉ che).
 
 ## 2. Xử lý tuần tự từng mục
@@ -77,15 +77,20 @@ Chạy lần lượt từng mục theo thứ tự trong input (không chạy son
 
 ### Bước B — Tạo profile + ghi notes
 
-1. `create_profile({name: user, proxy: {kind, host, port, user?, pass?}})`.
+1. `create_profile({name: user, proxy: {kind, host, port, user?, pass?}, fingerprint: {screen: "1920x1080"}})`.
    - Tên profile ban đầu **đúng bằng `user`**.
-   - Lưu lại `id` (UUID) trả về.
+   - **Bắt buộc tạo profile với màn hình 1920x1080:** truyền `fingerprint: {screen: "1920x1080"}` ngay lúc tạo (giá trị hợp lệ lấy từ `persona_options({field:"screen", os?})`, hiện có `"1920x1080"`). Fingerprint **chỉ chọn được lúc tạo, không sửa được sau** → không bỏ qua/thả mặc định. Nếu truyền `fingerprint` khác (gpu/ram/cores) thì vẫn phải giữ `screen: "1920x1080"`.
+   - Lưu lại `id` (UUID) trả về; kiểm tra `get_profile({id})` xác nhận `fingerprint.screen` là `1920x1080`.
 2. `update_profile({id, notes: <chuỗi 6 field đã bóc nhãn, secret liền nhau>})` — notes chỉ chứa giá trị thật (không còn nhãn như `15k`), field `[2]` đã bỏ khoảng trắng.
 3. Kiểm tra lại `get_profile({id})`: bỏ lớp bọc untrusted rồi so `notes` khớp chuỗi đã chuẩn hoá (chỉ báo khớp/không, **không in notes**). Nếu đã phải sửa secret/bỏ nhãn thì chỉ báo ngắn gọn “đã bỏ khoảng trắng trong 2FA secret” / “đã bỏ nhãn thừa”, không in secret hay notes.
 
 ### Bước C — Mở profile và đăng nhập Facebook
 
 1. `launch_profile({id})` → `visit_url({id, url:"https://www.facebook.com/"})`.
+1b. **Kiểm tra form đăng nhập chuẩn của Facebook:** chờ trang tải ~2–4 giây rồi dùng `snapshot`/`find`/`screenshot` xem form đăng nhập chuẩn đã hiện đủ chưa (textbox `Email hoặc số di động` / `Email or mobile number` / `Email or phone number`, textbox `Mật khẩu` / `Password`, button `Đăng nhập` / `Log in`).
+   - **Nếu giao diện lỗi/chưa hiện form đăng nhập chuẩn** (trang trắng, thiếu ô email/mật khẩu, layout vỡ, loading mãi, chỉ có logo/nền, form không bấm được…): **chờ 5 giây → reload lại trang** (`navigate({id, action:"reload"})` hoặc `press_key` F5) → chờ ~2–4 giây → kiểm tra lại. **Thử tối đa 3 lần reload.**
+   - Nếu sau **3 lần reload** form chuẩn vẫn không hiện → ghi lỗi “giao diện trang đăng nhập Facebook lỗi, không hiện form chuẩn sau 3 lần reload” cho mục này, **dừng mục này** (không điền bừa/không thử mật khẩu), giữ profile mở để người dùng kiểm tra, chuyển mục kế tiếp.
+   - Khi form chuẩn đã hiện đủ 3 thành phần → làm bước 2.
 2. `snapshot({id})` tìm ref của:
    - textbox `Email hoặc số di động` / `Email or mobile number` / `Email or phone number`
    - textbox `Mật khẩu` / `Password`
@@ -183,10 +188,10 @@ Mục tiêu: sau khi đăng nhập và lấy tên thật, ngôn ngữ giao diệ
 
 Sau khi xử lý xong tất cả các mục, tổng hợp bảng:
 
-| # | user | Profile ID | Proxy | Đăng nhập | Tên profile sau cùng | Ngôn ngữ FB | Ghi chú/lỗi |
-|---|---|---|---|---|---|---|---|
+| # | user | Profile ID | Proxy | Màn hình | Đăng nhập | Tên profile sau cùng | Ngôn ngữ FB | Ghi chú/lỗi |
+|---|---|---|---|---|---|---|---|---|
 
-- Với mục thành công: tên thật của tài khoản Facebook + xác nhận đã đổi tên profile; ghi ngôn ngữ FB trước → sau (đã đổi theo tên via hay giữ nguyên vì đã là tiếng Anh/tiếng Việt).
+- Với mục thành công: tên thật của tài khoản Facebook + xác nhận đã đổi tên profile; ghi **màn hình 1920x1080** (đã xác nhận qua `get_profile`); ghi số lần reload trang đăng nhập nếu có (0–3) — quá 3 lần vẫn lỗi form thì ghi lỗi và dừng mục đó; ghi ngôn ngữ FB trước → sau (đã đổi theo tên via hay giữ nguyên vì đã là tiếng Anh/tiếng Việt).
 - Với mục lỗi: nêu rõ lỗi ở bước nào (proxy chết → không tạo profile; thiếu/sai định dạng sau khi bỏ nhãn; sai mật khẩu; người dùng bỏ qua xác minh; không lấy được tên…).
 - **Tuyệt đối không in** password, 2FA secret, mã 2FA, email password, recovery mail password hay chuỗi notes trong báo cáo.
 
