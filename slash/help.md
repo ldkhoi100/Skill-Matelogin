@@ -128,6 +128,7 @@ Các giá trị `proxy:` được phép trong `/create-profile-fb`:
 | Ngôn ngữ Facebook | Nếu ngôn ngữ FB không phải tiếng Anh hay tiếng Việt → vào `https://www.facebook.com/settings/?tab=language` → chọn ngôn ngữ tài khoản → đổi theo tên via: tên Việt → **Tiếng Việt**, tên không phải tiếng Việt → **English (US)** → Lưu → xác nhận giao diện. Đã là tiếng Anh/tiếng Việt thì giữ nguyên |
 | Nhiều mục | Đánh số `1.`, `2.`, … mỗi mục một profile; xử lý lần lượt |
 | Lưu ý | Gặp xác minh người thật/checkpoint → thông báo và chờ bạn xác minh xong rồi tiếp tục; không in mật khẩu/2FA/notes |
+| Hộp thoại Chrome & popup | Chrome hỏi lưu mật khẩu → tự bấm **Save/Lưu**; Chrome xin quyền hiển thị thông báo của `facebook.com` → tự bấm **Allow/Cho phép/Đồng ý**; popup thông báo giữa màn hình hoặc màn hình xám/modal có nút đóng → tự **Đóng/X/OK/Lúc khác/Quay lại Facebook** để tắt (trừ hộp thoại CAPTCHA/xác minh bảo mật phải nhờ bạn); không bấm Đăng xuất/Xoá/Hủy |
 
 #### `/del-profile`
 | Mục | Nội dung |

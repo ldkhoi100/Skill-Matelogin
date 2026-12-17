@@ -96,7 +96,12 @@ Chạy lần lượt từng mục theo thứ tự trong input (không chạy son
    - textbox `Mật khẩu` / `Password`
    - button `Đăng nhập` / `Log in`
 3. `act` type `user` → `act` type `pass` → `act` click nút đăng nhập.
-4. Nếu Chrome hiện bảng **“Save password?” / “Lưu mật khẩu?”** (Never / Save / No thanks) → **tự bấm `Save`** ngay (không hỏi người dùng, không bấm Never/No thanks) theo mục “Bảng Save password? của Chrome” trong SKILL.md. Bảng này có thể hiện ở bất kỳ thời điểm nào trong quy trình — cứ thấy là tự bấm Save.
+4. **Hộp thoại Chrome & popup (áp dụng ở mọi bước của `/create-profile-fb`):**
+   - Chrome hiện **“Save password?” / “Lưu mật khẩu?” / “Enregistrer le mot de passe ?”** (Never/Save/No thanks) → **tự bấm `Save` / `Lưu` / `Enregistrer`** ngay (không bấm Never/No thanks, không hỏi người dùng). Áp dụng cả “Update password?” / “Save address?”.
+   - Chrome xin quyền **hiển thị thông báo** cho `facebook.com` (“facebook.com wants to show notifications” / “Cho phép facebook.com gửi thông báo?”) → **tự bấm `Allow` / `Cho phép` / `Đồng ý`**.
+   - **Popup thông báo khác hiện giữa màn hình** (vd “Nhớ mật khẩu” với OK/Lúc khác, thông báo tính năng, banner “Bạn có thể đi đến phần cài đặt trình duyệt…”) → **tắt đi** bằng nút **OK / Lúc khác / Đóng / X / Quay lại Facebook**.
+   - **Màn hình xám / modal overlay chặn thao tác** (vd “Meta đã thực hiện các bước để bảo vệ tài khoản của bạn”) → tìm nút **X / Đóng / Close / Quay lại Facebook** để đóng; nếu nút bị overlay che/không bấm được → thử `Escape`/`find`/`click_element`, hoặc `visit_url` lại URL đích (`https://www.facebook.com/me`…) để thoát modal rồi kiểm tra lại trạng thái.
+   - Không bấm Đăng xuất / Xoá tài khoản / Hủy; **trừ hộp thoại xác minh bảo mật/CAPTCHA** (vẫn bàn giao người dùng theo Bước D).
 5. Chờ `Start-Sleep -Seconds 5`, rồi `tabs({id, action:"list"})` xem URL tab active:
    - Vẫn ở `/login` kèm thông báo lỗi (sai mật khẩu, tài khoản bị khoá, …) → ghi lỗi cho mục này, dừng mục này (không thử lại liên tục gây khoá tài khoản).
    - Chuyển sang trang xác minh → Bước D.
