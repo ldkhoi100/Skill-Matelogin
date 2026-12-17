@@ -139,6 +139,14 @@ Nếu đã clone nơi khác, chuyển/copy thư mục vào `~/.config/opencode/s
 7. Báo cáo ngắn: profile, tên hiển thị, có Trust device không, popup còn lại. Không in mật khẩu/secret/mã 2FA.
 - Nếu tài khoản gắn **Mate password**: `list_accounts({id})` + `fill_account({id, ref, account_id, field:"username"|"password"|"totp"})` (tool tự tính TOTP, không trả mật khẩu).
 
+## Khi sửa skill (bắt buộc)
+
+Mỗi lần sửa bất kỳ file nào trong skill:
+1. Cập nhật đồng bộ tài liệu liên quan: `SKILL.md`, `slash/<lệnh>.md`, `slash/help.md`, `README.md`; nếu đổi mô tả wrapper thì sửa `install/commands/<lệnh>.md` và copy sang `~/.config/opencode/commands/<lệnh>.md`. Giữ tài liệu gọn, tránh lặp ý nhưng không bỏ logic quan trọng.
+2. **Không** đưa `config/settings.json` hay API key vào git.
+3. `git add` đúng file đã sửa → kiểm tra `git status` không có `config/settings.json` → `git commit` → `git push` lên nhánh `main`.
+4. Smoke-test từ clone sạch: clone repo ra thư mục tạm → kiểm tra có đủ `SKILL.md`, `slash/` (gồm `fbauto-common.md`), 9 wrapper; thử copy wrapper, merge MCP vào `opencode.json`, tạo `config/settings.json` `{}` và chạy lại lần 2 (idempotent); kiểm tra không có đường dẫn tuyệt đối của máy; xoá thư mục test sau khi xong.
+
 ## Nuôi Facebook tự động (`/fbauto-*`)
 
 Luật chung (resolve nhiều profile, mở tab, F5+Home, cuộn/like/xem ảnh, Reels, nhóm, checkpoint, báo cáo) nằm ở [slash/fbauto-common.md](slash/fbauto-common.md); mỗi lệnh chỉ khác tham số chu kỳ/tỷ lệ/mục tiêu. Luôn đọc thêm file slash tương ứng.

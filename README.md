@@ -48,3 +48,5 @@ Mọi slash kiểm tra proxy trước khi mở (3 lần die → CloudSale `check
 cd ~/.config/opencode/skills/mate-auto && git pull
 ```
 Sau khi pull, nhắn lại “áp dụng skill mate-auto” để bootstrap cập nhật wrapper. Không commit/chia sẻ `config/settings.json`; skill không bao giờ in mật khẩu, mã 2FA, cookie, notes hay API key.
+
+**Khi sửa skill:** cập nhật đồng bộ `SKILL.md`, `slash/`, `slash/help.md`, `README.md`, wrapper trong `install/commands/` (và copy wrapper sang `~/.config/opencode/commands/` nếu đổi mô tả); giữ tài liệu gọn nhưng không bỏ logic quan trọng; commit + push `main`; smoke-test lại từ clone sạch trước khi báo xong.
