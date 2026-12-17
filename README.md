@@ -7,11 +7,17 @@ Skill OpenCode điều khiển **MateLogin** (trình duyệt anti-detect) qua MC
 - [OpenCode](https://opencode.ai) và [MateLogin](https://matelogin.com/tai-xuong) đã cài, đăng nhập app, tải engine trình duyệt và **đang mở**.
 - Tuỳ chọn (đặt qua `/setting`): **`keyproxy`** — API key CloudSale (proxy auto, check-replace-ip, tắt autoRenew khi xoá profile); **`keyimage`** — API key ArgoLink (https://argolink.io/app/keys) để `/post-wall` tạo ảnh AI Seedream 5.5 (~$0.01/ảnh 1k).
 
-## Cài đặt (1 thư mục)
+## Cài đặt (1 lệnh clone)
 
-1. Copy thư mục `mate-auto` vào `~/.config/opencode/skills/mate-auto` (Windows: `%USERPROFILE%\.config\opencode\skills\mate-auto`) hoặc `.opencode/skills/mate-auto` của project.
-2. Mở chat mới, nhắn **“áp dụng skill mate-auto”** / `@mate-auto`. Agent tự chạy bootstrap: copy 9 wrapper từ `install/commands/` → `~/.config/opencode/commands/`, thêm MCP `matelogin-mcp` vào `~/.config/opencode/opencode.json` (giữ nguyên server khác), kiểm tra `config/settings.json`.
-3. Gọi `/help` để xem hướng dẫn bảng, hoặc dùng ngay các slash bên dưới.
+Máy mới chỉ cần cài **OpenCode + MateLogin** (và `git` nếu dùng git); không cần cài thêm Python/Node/jq/package nào.
+
+1. Clone repo trực tiếp vào thư mục skill OpenCode:
+   - Windows PowerShell: `git clone https://github.com/ldkhoi100/Skill-Matelogin.git "$env:USERPROFILE\.config\opencode\skills\mate-auto"`
+   - macOS/Linux: `git clone https://github.com/ldkhoi100/Skill-Matelogin.git ~/.config/opencode/skills/mate-auto`
+   - Hoặc project: `git clone https://github.com/ldkhoi100/Skill-Matelogin.git .opencode/skills/mate-auto`
+   - Nếu đã clone nơi khác, chuyển/copy thư mục vào một trong các đường dẫn trên.
+2. Mở chat mới, nhắn **“áp dụng skill mate-auto”** / `@mate-auto`. Agent tự chạy bootstrap: copy 9 wrapper từ `install/commands/` → `~/.config/opencode/commands/`, thêm MCP `matelogin-mcp` vào `~/.config/opencode/opencode.json` (giữ nguyên server khác), tạo/kiểm tra `config/settings.json`.
+3. Nếu dùng CloudSale/ArgoLink: gọi `/setting` để nhập `keyproxy` / `keyimage` (form, không gõ key vào chat). Sau đó gọi `/help` hoặc dùng ngay các slash bên dưới.
 
 ## Cấu hình `/setting`
 

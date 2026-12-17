@@ -26,20 +26,25 @@ Skill điều khiển **Matelogin** (trình duyệt anti-detect, mỗi profile l
 
 ## Bootstrap (máy mới / “áp dụng skill mate-auto”)
 
-Chỉ cần copy **1 thư mục `mate-auto`** vào `~/.config/opencode/skills/mate-auto` (hoặc `.opencode/skills/mate-auto` của project). Khi người dùng gọi “áp dụng skill mate-auto” / `@mate-auto` / slash bất kỳ mà skill chưa sẵn sàng, tự chạy:
+**Cài từ git (khuyến nghị):** clone repo trực tiếp vào thư mục skill OpenCode để OpenCode tự nạp skill:
+- Windows PowerShell: `git clone https://github.com/ldkhoi100/Skill-Matelogin.git "$env:USERPROFILE\.config\opencode\skills\mate-auto"`
+- macOS/Linux: `git clone https://github.com/ldkhoi100/Skill-Matelogin.git ~/.config/opencode/skills/mate-auto`
+- Hoặc project: `git clone https://github.com/ldkhoi100/Skill-Matelogin.git .opencode/skills/mate-auto`
+
+Nếu đã clone nơi khác, chuyển/copy thư mục vào `~/.config/opencode/skills/mate-auto` (hoặc `.opencode/skills/mate-auto`). Máy mới chỉ cần **OpenCode + MateLogin** (và `git` nếu clone); bootstrap dùng PowerShell/bash có sẵn, **không cần cài thêm Python/Node/jq/package nào**. Mở chat mới, nhắn **“áp dụng skill mate-auto”** / `@mate-auto` (hoặc gọi slash bất kỳ) → agent tự chạy bootstrap:
 
 1. **Copy slash wrappers:** copy `install/commands/*.md` vào `~/.config/opencode/commands/` (tạo thư mục nếu thiếu, ghi đè cùng tên).
    - PowerShell: `New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.config\opencode\commands" | Out-Null; Copy-Item "<skill>\install\commands\*.md" "$env:USERPROFILE\.config\opencode\commands\" -Force`
    - macOS/Linux: `mkdir -p ~/.config/opencode/commands && cp "<skill>/install/commands/"*.md ~/.config/opencode/commands/`
    - 9 lệnh: `/help`, `/setting`, `/create-profile-fb`, `/del-profile`, `/open-profile`, `/post-wall`, `/fbauto-day1`, `/fbauto-day2`, `/fbauto-full`.
 2. **Kiểm tra MCP:** thử `tools["matelogin-mcp"].list_profiles({page:1,page_size:1})` (hoặc `search({query:"matelogin-mcp"})`). Nếu chưa có, làm mục “Kết nối MCP” bên dưới.
-3. **Kiểm tra settings:** báo `keyproxy` / `keyimage` có hay chưa (che 4 đầu…4 cuối), không in key. Thiếu key không bắt buộc; chỉ tính năng tương ứng cần `/setting`.
+3. **Kiểm tra settings:** nếu thiếu thư mục `config/` hoặc `config/settings.json` → tự tạo `config/settings.json` với `{}` (UTF-8), không bắt người dùng tạo tay. Đọc và báo `keyproxy` / `keyimage` có hay chưa (che 4 đầu…4 cuối), không in key. Thiếu key không bắt buộc; hướng dẫn gọi `/setting` để nhập qua form (key không lưu trong git).
 4. **Báo cáo & idempotent:** xác nhận đã cài 9 slash, MCP connected, key (che) rồi chạy tiếp yêu cầu gốc. Chạy lại bootstrap không nhân đôi MCP, không xoá khoá khác trong `settings.json`/`opencode.json`.
 
 ### Kết nối MCP `matelogin-mcp` khi chưa có
 
 1. **MateLogin phải đang mở** (app phải chạy thì MCP mới hoạt động). Tìm `MateLogin.exe` (Windows): mặc định `%LOCALAPPDATA%\Programs\MateLogin\MateLogin.exe`, hoặc `Get-Process MateLogin | Select-Object -ExpandProperty Path`, hoặc tìm trong `%LOCALAPPDATA%\Programs`, `Program Files`, Start Menu; macOS/Linux tìm `/Applications`, `/opt`, `/usr/bin`… Chưa cài → báo tải tại https://matelogin.com/tai-xuong, không tự tải/cài phần mềm lạ. App chưa chạy → `Start-Process "<MateLogin.exe>"`, chờ vài giây.
-2. **Thêm vào `~/.config/opencode/opencode.json`** (nếu chỉ có `.jsonc` thì sửa file đó): giữ nguyên cấu hình/server khác, thêm/cập nhật trong `mcp.servers`:
+2. **Thêm vào `~/.config/opencode/opencode.json`** (nếu chỉ có `.jsonc` thì sửa file đó; nếu file chưa tồn tại → tạo mới; nếu thiếu `mcp`/`servers` → thêm object tương ứng): giữ nguyên cấu hình/server khác, thêm/cập nhật trong `mcp.servers`:
    ```json
    "matelogin-mcp": { "type": "local", "command": ["<đường-dẫn-MateLogin.exe>", "--mcp"] }
    ```
