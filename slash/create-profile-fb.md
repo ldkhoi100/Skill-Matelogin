@@ -111,6 +111,13 @@ Chạy lần lượt từng mục theo thứ tự trong input (không chạy son
 
 Các dạng thường gặp:
 
+- **Passkey** — URL `/auth_platform/passkey/...` hoặc câu “Dùng tính năng quét khuôn mặt, dấu vân tay hoặc khóa màn hình để xác nhận đó là bạn” / “Use your face, fingerprint or screen lock…”:
+  1. **Tự cancle/hủy yêu cầu passkey ngay:** bấm nút **Hủy / Cancel / Đóng / X** của hộp thoại passkey (nếu có trong trang/hộp thoại trình duyệt), hoặc gửi `press_key({key:"Escape"})`; nếu nút **“Thử cách khác”** đang bị khóa thì chờ 1–3 giây cho yêu cầu passkey kết thúc/hủy rồi kiểm tra lại.
+  2. Bấm **“Thử cách khác” / “Try another way”** để mở danh sách phương thức xác minh.
+  3. Kiểm tra danh sách lựa chọn:
+     - **Có lựa chọn nhập 2FA** (vd “Ứng dụng xác thực”, “Nhập mã gồm 6 chữ số”, “Authentication app”, “Use a code…”) → **bấm vào lựa chọn đó** → làm **Bước E** (lấy mã từ secret trong input/notes). Nếu input/notes **không có 2FA secret** → không bịa mã; giữ nguyên màn hình nhập 2FA, thông báo người dùng và chờ (không stop profile).
+     - **Không có lựa chọn nhập 2FA** (chỉ có SMS/email/WhatsApp/passkey… hoặc không có gì) → **giữ nguyên profile ở màn hình đó**, không bấm gửi mã/không thử thêm cách khác, không `stop_profile`; thông báo rõ cho người dùng (đang xử lý mục nào, profile nào, các lựa chọn hiện có) và chờ người dùng xử lý.
+  - Không tự vượt passkey/không giả lập vân tay/khuôn mặt; chỉ hủy passkey và chọn phương án nhập 2FA nếu có.
 - `/checkpoint/...` với câu “xác nhận bạn là người thật…”.
 - `/two_step_verification/authentication/...` — reCAPTCHA Enterprise:
   - `scroll({id, direction:"down", pixels:700})` để widget hiện ra.
@@ -134,6 +141,7 @@ Các dạng thường gặp:
 Trang thường gặp: `/two_step_verification/two_factor/...` — “Go to your authentication app”, textbox `Code`, button `Continue` (disabled tới khi đủ 6 số).
 
 1. Lấy mã 6 số từ **2FA secret** (`fb[2]`, chuỗi đã bỏ hết khoảng trắng — không truyền khoảng trắng vào URL):
+   - **Nếu không có 2FA secret trong input/notes:** không tự bịa mã, không thử mã bừa; giữ nguyên màn hình nhập 2FA, thông báo cho người dùng (mục nào, profile nào) và chờ người dùng xử lý/cung cấp — không `stop_profile`.
    - Gọi `fetch("https://api2fa.com/api/<SECRET>")` → JSON dạng `{"code":"283181","remaining":16,"secret":"JBSWY3DPEHPK3PXP"}`; lấy `code` (6 chữ số), `remaining` là số giây còn lại trước khi mã đổi.
    - Nếu `remaining` quá ngắn (≤ ~5 giây) thì chờ sang chu kỳ kế tiếp rồi gọi lại API để lấy mã mới trước khi điền.
    - Nếu fetch lỗi/timeout → thử lại API một lần; vẫn lỗi thì tính TOTP cục bộ từ cùng secret (HMAC-SHA1, bước 30 giây). **Không dùng 2fa.live.**
