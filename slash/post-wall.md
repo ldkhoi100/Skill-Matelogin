@@ -2,7 +2,9 @@
 
 > Đọc [../SKILL.md](../SKILL.md) trước.
 
-Tự động: AI chọn chủ đề + viết caption ngắn → tạo ảnh ArgoLink Seedream 5.5 → mở profile, kiểm tra proxy, chuyển khỏi Page, thay avatar/cover nếu thiếu → đăng **Công khai + tắt nhãn AI** → xác nhận trên `facebook.com/me` → báo cáo → stop profile → **xoá file tạm**.
+Tự động: AI chọn chủ đề + viết caption **2–3 đoạn văn** → tạo ảnh ArgoLink Seedream 5.5 → mở profile, kiểm tra proxy, chuyển khỏi Page, thay avatar/cover nếu thiếu → đăng **Công khai + tắt nhãn AI** → xác nhận trên `facebook.com/me` → báo cáo → stop profile → **xoá file tạm**.
+
+**Tối ưu tốc độ:** gộp các bước độc lập vào cùng một `execute`/shell script (vd tạo ảnh + strip metadata + kiểm tra proxy; hoặc mở profile + xem avatar/cover); gọi `upload_file` trực tiếp, **không bấm nút mở file picker**; dùng `find`/`click_element`/`extract` thay vì `snapshot`/`screenshot` lặp lại; chỉ chụp screenshot ở bước xác nhận cuối; viết caption một lần đúng yêu cầu, không nháp nhiều lần; báo cáo gọn một lần cuối.
 
 ## 1. Input
 
@@ -25,7 +27,7 @@ Thiếu `profile` → hỏi lại ngắn gọn.
 
 - Có `text:` → dùng làm caption (chỉ sửa chính tả/xuống dòng nhẹ, giữ nguyên ý).
 - Thiếu `topic`: chọn chủ đề đời thường, dễ đồng cảm, hợp vai cá nhân (cà phê sáng, chiều mưa, cuối tuần dọn nhà, món ăn quen, góc làm việc, chuyến đi ngắn…); không nhạy cảm/chính trị/y tế/bán hàng gắt.
-- Không có `text`: viết 1–3 câu / 2–4 dòng bằng ngôn ngữ `language` (mặc định tiếng Việt), giọng đời thường ngôi thứ nhất, cảm xúc nhẹ; 0–2 hashtag nhẹ, 0–2 emoji; không viết hoa toàn bộ, không spam link/CTA gượng gạo, không phóng đại/sai sự thật. Prompt ảnh luôn viết tiếng Anh.
+- Không có `text`: viết **2–3 đoạn văn ngắn** (mỗi đoạn 1–3 câu, tổng ~4–8 câu / ~70–140 từ tuỳ ngôn ngữ; cách nhau bằng dòng trống) bằng ngôn ngữ `language` (mặc định tiếng Việt), giọng đời thường ngôi thứ nhất, cảm xúc nhẹ, có mở đầu – diễn biến – kết nhẹ; 0–2 hashtag nhẹ, 0–2 emoji; không viết hoa toàn bộ, không spam link/CTA gượng gạo, không phóng đại/sai sự thật, không lặp ý. Prompt ảnh luôn viết tiếng Anh.
 - Nhiều profile: caption khác cách mở đầu/diễn đạt/hashtag. Ảnh người dùng cung cấp (`image: path/URL`): xem ảnh trước để caption khớp chi tiết.
 
 ## 3. Ảnh ArgoLink (Seedream 5.5)
@@ -58,20 +60,21 @@ Với từng profile:
 3. **Avatar / ảnh bìa:** `visit_url({id, url:"https://www.facebook.com/me"})`, chờ 2–4s, kiểm tra bằng snapshot/find/screenshot:
    - Thiếu avatar khi có “Add profile picture”/“Thêm ảnh đại diện”/“Ajouter une photo de profil”/“Créer une photo de profil” (hoặc ảnh mặc định trống); thiếu bìa khi có “Add cover photo”/“Thêm ảnh bìa”/“Ajouter une photo de couverture” (hoặc vùng bìa trống).
    - Đã có đủ → giữ nguyên. **Chỉ thay khi đang thiếu**, không like/comment/share khi kiểm tra/đổi.
-   - Thiếu avatar: tải `curl -L -A "Mozilla/5.0" -o "<media>/avatar-<ts>.jpg" "https://thispersondoesnotexist.com/random-person.jpeg?t=<ts>"` (JPEG thật ở `/random-person.jpeg`, ~0.6 MB, kiểm tra magic `FF D8`; lỗi → thử tối đa 2 lần) → bấm thêm ảnh đại diện → `upload_file` (`input[type='file']`) → chờ preview 2–5s → Save/Lưu/Enregistrer (giữ crop mặc định) → chờ 3–6s, xác nhận không còn nút thêm.
-   - Thiếu bìa: tải `curl -L -A "Mozilla/5.0" -o "<media>/cover-<ts>.jpg" "https://picsum.photos/851/315"` (JPEG 851×315, magic `FF D8`; thử tối đa 2 lần) → bấm thêm ảnh bìa → chọn Upload photo/Tải ảnh lên nếu có → `upload_file` → preview → Save/Lưu (crop mặc định) → chờ 3–6s, xác nhận không còn nút thêm.
+   - Thiếu avatar (hoặc đang là ảnh mặc định trống): tải `curl -L -A "Mozilla/5.0" -o "<media>/avatar-<ts>.jpg" "https://thispersondoesnotexist.com/random-person.jpeg?t=<ts>"` (JPEG thật ở `/random-person.jpeg`, ~0.6 MB, kiểm tra magic `FF D8`; lỗi → thử tối đa 2 lần) → bấm avatar actions → “Choose profile picture” → **gọi thẳng `upload_file({id, selector:"[role='dialog'] input[type=file]"})` trên input ẩn, KHÔNG bấm nút “Upload photo”** (nút này mở cửa sổ Open của Windows) → chờ preview 2–5s → bấm **Save** trong dialog → chờ 3–6s, xác nhận ảnh đại diện đã đổi. Nếu còn banner cover đang chỉnh dở → bấm **Cancel**, không bấm Save changes.
+   - Thiếu bìa: tải `curl -L -A "Mozilla/5.0" -o "<media>/cover-<ts>.jpg" "https://picsum.photos/851/315"` (JPEG 851×315, magic `FF D8`; thử tối đa 2 lần) → bấm thêm ảnh bìa → chọn “Upload photo”/“Tải ảnh lên” nếu menu cần → **gọi thẳng `upload_file({id, selector:"input[type=file]"})` (ưu tiên input trong dialog) thay vì bấm nút Upload trong dialog** → preview → Save/Lưu (crop mặc định) → chờ 3–6s, xác nhận không còn nút “Add cover photo”.
+   - **Không để cửa sổ Open của Windows bật lên:** nếu lỡ mở file dialog native (cửa sổ “Open” che màn hình), **tự đóng ngay** bằng `press_key({key:"Escape"})` hoặc PowerShell `$ws=New-Object -ComObject WScript.Shell; $ws.AppActivate('Open'); $ws.SendKeys('{ESC}')`; không để nó treo tới lúc stop profile và không cần thiết phải mở nó.
    - File avatar/bìa lưu tạm trong media, **sẽ xoá cuối lần chạy**. Lỗi upload/checkpoint khi đổi ảnh: ghi rõ báo cáo; checkpoint/xác minh → dừng, giữ profile mở (không lách). Lỗi avatar/bìa **không chặn** đăng bài.
 4. **Mở composer:** `visit_url({id, url:"https://www.facebook.com/"})` → bấm ô “Bạn đang nghĩ gì?”/“What's on your mind?”/“Quoi de neuf ?”/“Créer une publication” (hoặc nút “Tạo bài viết”/“Create post”) → chờ 1–2s. Nếu FB hiện bước “Xem lại đối tượng/Cập nhật cài đặt” → bấm “Tiếp tục” rồi “Lưu” (giữ mặc định). Lưu ý có thể còn dialog cũ ẩn trong DOM — thao tác trên dialog đang hiển thị.
 4b. **Bắt buộc — Công khai + TẮT nhãn AI:**
    - **Đối tượng:** bấm nút đối tượng cạnh tên profile (thường “Bạn bè”/“Friends”/“Ami(e)s”) → chọn **“Công khai”/“Public”** → xác nhận nút hiển thị Công khai/Public (không để Bạn bè/Bạn thân/Chỉ mình tôi).
    - **Nhãn AI:** phải là **“Nhãn AI đang tắt”/“AI label off”**; nếu đang “Nhãn AI đang bật” thì bấm thử để tắt. Nếu mở hộp **“Gắn nhãn nội dung”** với công tắc **“Thêm nhãn AI” bật + bị khóa (`disabled`)** → không tắt được tại đây (do metadata ảnh): đóng hộp (“Đã hiểu”/back), bấm **“Gỡ file đính kèm trong bài viết”** (X trên ảnh) → upload lại **bản sạch metadata** (bước 3.5b) → chờ → xác nhận **“Nhãn AI đang tắt”**. Không bật “Thêm nhãn AI”; **không bấm Đăng khi còn “Nhãn AI đang bật”**; upload lại bản sạch vẫn bị khóa bật → dừng, giữ profile mở, báo lỗi. Không thấy nút nhãn AI → ghi chú, tiếp tục (không tự bật).
-5. **Gõ caption:** `find({role:"textbox"})`/`snapshot` tìm ô nhập **đang hiển thị** (placeholder “Bạn đang nghĩ gì?”/“What's on your mind?”…) → `act` type caption (giữ xuống dòng) → kiểm tra `screenshot` + `extract`. DOM có thể còn `[contenteditable='true']` cũ ẩn chứa caption cũ — xác nhận bằng screenshot/ô active, đừng tin extract đầu tiên.
-6. **Đính ảnh:** `upload_file({id, selector:"input[type='file'][multiple]", file_name:"post-clean.png"})` hoặc `input[type='file']`/`content_base64` (≤10 MB). Nếu chưa thấy input ẩn → bấm nút “Ảnh/Photo/vidéo” để lộ input. Chờ 3–8s, xác nhận preview hiện trong dialog.
-6b. **Sau upload — BẮT BUỘC kiểm tra & đặt lại (Facebook thường render lại dialog):** upload có thể reset đối tượng về **“Bạn bè”**, xoá caption và/hoặc bật khóa nhãn AI nếu ảnh còn metadata.
+5. **Đính ảnh TRƯỚC khi viết caption:** gọi `upload_file({id, selector:"input[type='file'][multiple]", file_name:"post-clean.png"})` (hoặc `input[type='file']`/`content_base64`, ≤10 MB). **Không bấm nút “Photo/video”/“Upload”** nếu input ẩn đã có sẵn (tránh mở cửa sổ Open của Windows); nếu buộc phải bấm để lộ input thì đóng ngay file dialog native. Chờ 3–8s, xác nhận preview ảnh hiện trong dialog.
+5b. **Sau upload — BẮT BUỘC kiểm tra & đặt lại (Facebook thường render lại dialog):** upload có thể reset đối tượng về **“Bạn bè”**, xoá caption và/hoặc bật khóa nhãn AI nếu ảnh còn metadata.
    - Đối tượng không còn Công khai → chọn lại **Công khai** → **Xong**.
    - Nhãn AI phải **“Nhãn AI đang tắt”**; nếu “Nhãn AI đang bật” → làm theo 4b (gỡ ảnh, upload bản sạch); vẫn bị khóa → **không đăng**, báo lỗi, giữ profile mở.
-   - Caption trong ô đang hiển thị trống/thiếu → gõ lại vào ô hiện tại.
-   - Chờ ~1s, chụp `screenshot` xác nhận đồng thời: đúng profile, ảnh preview, caption, **Công khai**, **Nhãn AI đang tắt**.
+   - Chờ ~1s, xác nhận đúng profile + ảnh preview + **Công khai** + **Nhãn AI đang tắt**.
+6. **Viết caption sau khi ảnh đã upload xong:** tìm ô nhập **đang hiển thị** (`find({role:"textbox"})` lấy ô active/placeholder “Bạn đang nghĩ gì?”/“What's on your mind?”…) → `act` type caption **2–3 đoạn văn** (xuống dòng kép giữa các đoạn) → kiểm tra `screenshot` + `extract` ô active. DOM có thể còn `[contenteditable='true']` cũ ẩn — xác nhận bằng screenshot/ô active, đừng tin extract đầu tiên.
+6b. **Kiểm tra cuối:** chụp `screenshot` xác nhận đồng thời: đúng profile, ảnh preview, caption đủ 2–3 đoạn, **Công khai**, **Nhãn AI đang tắt**.
 7. **Kiểm tra trước khi đăng:** đúng profile, caption đúng, ảnh hiện, Công khai, nhãn AI tắt; sai → sửa hoặc dừng, không bấm Đăng khi còn nghi ngờ.
 8. Bấm **“Đăng”/“Post”/“Publier”** đúng 1 lần; chờ dialog đóng (poll tối đa 15–20s).
 9. **Xác nhận:** `visit_url({id, url:"https://www.facebook.com/me"})` → tìm caption vừa đăng trong bài mới nhất (grep/text) → xác nhận thành công. Kiểm tra thêm: bài **Công khai** (“Đã chia sẻ với Công khai”/biểu tượng quả địa cầu, không có “Bạn bè”/“Friends”) và **không có nhãn “Nội dung AI”/“AI info”/“AI-generated”**; nếu FB vẫn tự gắn nhãn AI (kể cả sau khi strip metadata) → ghi rõ “Facebook tự gắn nhãn AI ngoài ý muốn”. Không thấy bài sau khi chờ/tải lại 1 lần → báo “chưa xác nhận được bài đăng”, giữ profile mở.
